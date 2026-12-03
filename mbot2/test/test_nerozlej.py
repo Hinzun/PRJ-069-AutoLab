@@ -402,7 +402,8 @@ class TestJazda(unittest.TestCase):
         self.assertTrue(all(abs(l) <= p.MIN_VYKON and abs(r) <= p.MIN_VYKON
                             for l, r in sim.vykony))
         # za CIARA_STRATENA_S prejde len kúsok (pri 100 % ide simulácia 50 cm/s)
-        self.assertLess(sim.poloha, 10)
+        rychlost_cm_s = p.MIN_VYKON / 100 * 50
+        self.assertLess(sim.poloha, rychlost_cm_s * (p.CIARA_STRATENA_S + 0.2))
 
     def test_rezim_rovno_ignoruje_ciaru(self):
         sim = Simulacia(ciara=False)

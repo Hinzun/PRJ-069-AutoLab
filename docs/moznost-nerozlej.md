@@ -74,6 +74,8 @@ Aplikácia v mobile, viac hĺbok nádoby a automatické spomalenie podľa otraso
 
 Program je [mbot2/nerozlej.py](../mbot2/nerozlej.py), v MicroPythone pre CyberPi. Ako ho nahrať, je v [mbot2/README.md](../mbot2/README.md).
 
+**Spojenie s notebookom (voliteľné, od verzie 0.4).** Aplikácia [mbot2/pc/nerozlej_pc.py](../mbot2/pc/nerozlej_pc.py) posiela do auta nastavenia cez Wi-Fi, vie jazdu spustiť a zastaviť, zadať, či loptička ostala, a výsledky jázd ukladá do tabuľky a CSV. Notebook auto neriadi: jazdu po čiare a zastavenie pred prekážkou robí auto samo a nastavenia z notebooku auto obmedzí na rovnaké rozsahy ako pri joysticku. Počas jazdy auto zo siete číta len príkaz STOP. Tlačidlá na aute fungujú stále, B jazdu vždy zastaví. Bez Wi-Fi sa auto ovláda len joystickom ako predtým. Postup je v [mbot2/pc/README.md](../mbot2/pc/README.md).
+
 ### Nastavenia
 
 Rozsahy sú začiatočné a doladia sa po prvých jazdách. Program každú hodnotu pred jazdou obmedzí na povolený rozsah. Poradie v menu zodpovedá priebehu jazdy. Na displeji je naraz 7 položiek (`VIDITELNE_POLOZKY`), menu sa pri pohybe kurzora posúva. Za nastaveniami nasledujú Vysledky a na konci Test senzorov, ktorý sa používa len v labe.
@@ -103,7 +105,7 @@ Spomalenie v zákrute sa riadi odchýlkou od čiary. P regulátor má v oblúku 
 2. Odpočet 3 s. Auto stojí a meria zrýchlenie v pokoji, voči ktorému sa potom počítajú otrasy.
 3. Auto sa rozbieha podľa parametra Rozjazd. Na čiare ho riadi P regulátor podľa odchýlky zo senzora čiary.
 4. Keď je prekážka bližšie ako `STOP_CM` + Brzdna draha, výkon klesá úmerne vzdialenosti až na `MIN_VYKON`. Pri `STOP_CM` (8 cm) auto zastaví. Vďaka najkratšej brzdnej dráhe prichádza k tomuto bodu vždy pomaly, pri akejkoľvek nastavenej rýchlosti. To je cieľ aj bezpečnostné zastavenie. Pri brzdení sa berie menšie z dvoch posledných meraní, aby jedno chybné meranie auto pred stenou nezrýchlilo.
-5. Keď auto nevidí čiaru, ide hneď len rýchlosťou `MIN_VYKON`, aby neodišlo ďaleko od trate, napríklad k hrane stola. Zastaví aj vtedy, keď 0,5 s nevidí čiaru, keď hráč stlačí B, po 60 s, keď má výkon, ale vzdialenosť k prekážke sa 2 s nemení (`zaseknute`), a keď meranie vzdialenosti blízko prekážky naraz vyskočí o viac ako 30 cm (`senzor`). Senzor tesne pred prekážkou môže ukazovať veľkú vzdialenosť a auto by tlačilo do steny. Ak program v jazde spadne na chybe, motory sa aj tak zastavia.
+5. Keď auto nevidí čiaru, ide hneď len rýchlosťou `MIN_VYKON`, aby neodišlo ďaleko od trate, napríklad k hrane stola. Zastaví aj vtedy, keď 1,5 s nevidí čiaru, keď hráč stlačí B, po 60 s, keď má výkon, ale vzdialenosť k prekážke sa 2 s nemení (`zaseknute`), a keď meranie vzdialenosti blízko prekážky naraz vyskočí o viac ako 30 cm (`senzor`). Senzor tesne pred prekážkou môže ukazovať veľkú vzdialenosť a auto by tlačilo do steny. Ak program v jazde spadne na chybe, motory sa aj tak zastavia.
 6. Hráč zadá, či loptička ostala v nádobe. Displej ukáže čas, priemerné otrasy, špičku otrasov, dôvod zastavenia a rekord.
 
 Jazda je úspešná, keď auto zastavilo v cieli a loptička ostala v nádobe. Rekord je najkratší čas úspešnej jazdy.
