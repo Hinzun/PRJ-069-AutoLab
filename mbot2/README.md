@@ -27,8 +27,11 @@ Ak test ukáže problém, najprv sa ladia konštanty na začiatku `nerozlej.py`:
 | Konštanta | Kedy ju zmeniť |
 |---|---|
 | `SMER_CIARY` | auto pri sledovaní čiary uteká od čiary: zmeniť na -1 |
-| `STOP_CM` | auto sa dotkne prekážky: zväčšiť |
-| `MIN_VYKON` | auto sa pri malom výkone nepohne: nastaviť podľa testu 10 v ťaháku |
+| `STOP_CM` | auto sa dotkne prekážky aj pri pomalej jazde: zväčšiť |
+| `MIN_BRZDA_80_CM` | auto pri rýchlej jazde s najkratšou brzdnou dráhou nestihne spomaliť a dotkne sa prekážky: zväčšiť (test 9 v ťaháku) |
+| `MIN_VYKON` | auto sa pri najnižšej rýchlosti nepohne: zvýšiť podľa testu 10 v ťaháku; je to aj najnižšia Rychlost v menu |
+| `VIDITELNE_POLOZKY` | spodné riadky menu sa nezmestia na displej: zmenšiť |
+| `ZASEKNUTE_S`, `BLIZKO_CM`, `SKOK_CM` | auto zbytočne končí jazdu s dôvodom `zaseknute` alebo `senzor`: zväčšiť |
 | funkcia `jazdi` | auto ide pri „dopredu“ dozadu alebo sa točí: otočiť znamienka |
 
 ## Testy na PC
@@ -39,7 +42,7 @@ Z koreňa repozitára, treba len Python 3:
 python -m unittest discover -s mbot2/test -v
 ```
 
-Testy nahradia CyberPi simuláciou, v ktorej auto ide rovno k stene. Overujú rozsahy parametrov, rozjazd, brzdenie, zastavenie pred stenou, zastavenie pri strate čiary a tlačidlom B. Či auto reálne drží čiaru, testy neoveria.
+Testy nahradia CyberPi simuláciou, v ktorej auto ide rovno k stene. Overujú rozsahy a kroky parametrov, opakovanie joysticku, posúvanie menu, rozjazd, brzdenie, spomalenie v zákrute, najkratšiu brzdnú dráhu podľa rýchlosti, zastavenie pred stenou aj pri najvyššej rýchlosti, zastavenie pri strate čiary, tlačidlom B, pri zaseknutí, pri chybe senzora a pri chybe v programe. Či auto reálne drží čiaru, testy neoveria.
 
 ## Zdroje
 

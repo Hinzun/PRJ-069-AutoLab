@@ -31,7 +31,7 @@ Ak mBlock nemá prepnutie na Python, skús webový [mBlock Python Editor](https:
 | Ovládač | Čo robí |
 |---|---|
 | joystick hore a dole | výber riadku |
-| joystick doľava a doprava | zmena hodnoty |
+| joystick doľava a doprava | zmena hodnoty, podržaním rýchlejšie |
 | A | štart jazdy alebo otvorenie Test senzorov a Vysledky |
 | B | stop, späť do menu, po jazde „loptička spadla“ |
 
@@ -46,15 +46,16 @@ Pri každom teste zapíš do stĺpca „Čo vyšlo“ hodnoty alebo len áno či
 | # | Čo spraviť | Čo má vyjsť | Čo vyšlo |
 |---|---|---|---|
 | 1 | nahrať program | na displeji je menu NEROZLEJ | |
-| 2 | v menu skúsiť joystick hore, dole, doľava a doprava | kurzor sa hýbe, hodnoty sa menia o jeden krok | |
+| 2 | v menu skúsiť joystick hore, dole, doľava a doprava, potom doprava podržať; prejsť kurzorom až na Test senzorov (posledná položka) | kurzor sa hýbe a menu sa posúva; hodnota sa mení o jeden krok, pri podržaní opakovane; všetky riadky menu sú na displeji celé (ak nie, zapíš, koľko sa ich zmestí) | |
 | 3 | **Test senzorov** (A): pomaly posúvať auto rukou naprieč čiarou | „Ciara“ je nad čiarou okolo 0, na jednej strane záporná a na druhej kladná; „Stav“ je mimo čiary 0 | |
-| 4 | **Test senzorov**: ruka pred autom na 10, 20 a 50 cm | „Vzdial“ približne sedí s metrom | |
-| 5 | **Test senzorov**: stlačiť A, auto ide 1 s | ide **dopredu** a rovno (nie dozadu, netočí sa) | |
+| 4 | **Test senzorov**: ruka pred autom na 10, 20 a 50 cm; potom ruku priblíž tesne k senzoru, na 1 až 2 cm | „Vzdial“ približne sedí s metrom; pri ruke tesne pri senzore zapíš, čo ukáže: malé číslo je v poriadku, veľké (napr. 300) znamená, že senzor tak zblízka nemeria | |
+| 5 | **Test senzorov**: pred autom aspoň 40 cm voľného miesta, stlačiť A, auto ide 1 s | ide **dopredu** a rovno (nie dozadu, netočí sa) | |
 | 6 | späť (B), nastaviť Trasa **Rovno**, Rychlost 30, jazda (A) ku krabici | zastaví pred krabicou bez dotyku | |
 | 7 | Trasa **Ciara**, Rychlost 30, jazda po čiare | drží sa čiary až ku krabici | |
-| 8 | loptička na kartóne položenom na aute: jazda **pokojná** (Rychlost 30, Rozjazd 2.0, Brzdenie 30) | zapíš Cas, Otrasy, Spicka a či loptička spadla | |
-| 9 | to isté, jazda **trhaná** (Rychlost 80, Rozjazd 0.0, Brzdenie 0) | Otrasy a Spicka sú vyššie ako v teste 8 | |
-| 10 | Rychlost postupne znižovať od 30 | pri akej najnižšej rýchlosti sa auto ešte pohne | |
+| 8 | loptička na kartóne položenom na aute: jazda **pokojná** (Rychlost 30, Rozjazd 2.0, Brzdna draha 30) | zapíš Cas, Otrasy, Spicka a či loptička spadla | |
+| 9 | to isté, jazda **trhaná** (Rychlost 80, Rozjazd 0.0, Brzdna draha najkratšia, teda 35) | Otrasy a Spicka sú vyššie ako v teste 8; auto pred krabicou spomalí a nedotkne sa jej; zmeraj, koľko cm od krabice zastavilo (program počíta s 8 cm) | |
+| 10 | Rychlost na najnižšiu hodnotu (15), jazda | auto sa pohne; ak nie, zvyšuj Rychlost, kým sa nepohne, a zapíš hodnotu | |
+| 11 | Trasa **Ciara** so zákrutou, Rychlost 50, raz Rychl. v zakr. 100 %, raz 40 % | pri 40 % auto v zákrute viditeľne spomalí | |
 
 Pri teste 9 drž ruku pri krabici, keby auto nezastavilo.
 

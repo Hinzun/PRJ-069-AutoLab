@@ -49,7 +49,7 @@ Sú tu dve vyrovnávajúce slučky: dlhý čas ťahá hráča k vyššej rýchlo
 | Nastavenia | rýchlosť, rozjazd, brzdná dráha a zatáčanie; nastavujú sa priamo na aute joystickom a displejom |
 | Skóre | čas, otrasy z akcelerometra a to, či loptička ostala v nádobe |
 | 3D tlač | jedna nádoba s držiakom, ktorá nezakrýva displej, joystick ani senzory |
-| Bezpečnosť | po zapnutí auto stojí, zastaví pred prekážkou, pri strate čiary a tlačidlom B; v nádobe žiadna voda |
+| Bezpečnosť | po zapnutí auto stojí, zastaví pred prekážkou, pri strate čiary, pri zaseknutí, pri chybe senzora vzdialenosti a tlačidlom B; v nádobe žiadna voda |
 | Pre učiteľa | krátky návod a pracovný list |
 
 Obtiažnosť dávajú nastavenia a trasa, nie viac nádob. Ak bude nádoba po prvej tlači zlá, opravíme ju a obe verzie odfotíme.
@@ -58,6 +58,7 @@ Obtiažnosť dávajú nastavenia a trasa, nie viac nádob. Ak bude nádoba po pr
 
 - ľahšia a ťažšia trasa (rovná čiara a čiara so zákrutou)
 - zoznam posledných jázd a rekord na displeji (už je v programe)
+- spomalenie v zákrute ako ďalšie nastavenie (už je v programe, pridané 3. 12. 2026)
 
 ### Mimo rozsahu
 
@@ -75,23 +76,34 @@ Program je [mbot2/nerozlej.py](../mbot2/nerozlej.py), v MicroPythone pre CyberPi
 
 ### Nastavenia
 
-Rozsahy sú začiatočné a doladia sa po prvých jazdách. Program každú hodnotu pred jazdou obmedzí na povolený rozsah.
+Rozsahy sú začiatočné a doladia sa po prvých jazdách. Program každú hodnotu pred jazdou obmedzí na povolený rozsah. Poradie v menu zodpovedá priebehu jazdy. Na displeji je naraz 7 položiek (`VIDITELNE_POLOZKY`), menu sa pri pohybe kurzora posúva. Za nastaveniami nasledujú Vysledky a na konci Test senzorov, ktorý sa používa len v labe.
 
-| Parameter | Čo znamená | Rozsah | Krok | Predvolené |
+Kroky sú najjemnejšie, aké majú zmysel. Motory berú výkon v celých percentách, senzor čiary dáva celé čísla od -100 do 100 a ultrazvukový senzor meria zhruba na centimetre. Jemnejší krok by hráč na jazde nepoznal. Aby sa dalo prejsť cez celý rozsah, joystick pri podržaní opakuje krok a po 1,5 s zrýchli.
+
+| Na displeji | Čo znamená | Rozsah | Krok | Predvolené |
 |---|---|---|---|---|
-| Rýchlosť | najvyšší výkon motorov | 20 až 80 % | 5 | 40 % |
-| Rozjazd | za koľko sekúnd auto dosiahne nastavenú rýchlosť | 0 až 3 s | 0,5 | 1 s |
-| Brzdenie | na akej dráhe pred cieľom auto plynulo spomaľuje | 0 až 40 cm | 5 | 20 cm |
-| Zatáčanie | ako silno auto opravuje smer na čiare | 1 až 10 | 1 | 4 |
-| Trasa | Ciara (sleduje čiaru) alebo Rovno (bez čiary, napr. keď senzor čiary nefunguje) | | | Ciara |
+| Rychlost | najvyšší výkon motorov | `MIN_VYKON` (15) až 80 % | 1 | 40 % |
+| Rozjazd | za koľko sekúnd auto dosiahne nastavenú rýchlosť | 0 až 3 s | 0,1 | 1 s |
+| Sila zatacania | ako silno auto opravuje smer, keď sa vzdiali od stredu čiary; pri 50 sa pri najväčšej odchýlke vnútorné koleso zastaví, nad 50 sa točí dozadu | 1 až 100 | 1 | 40 |
+| Rychl. v zakr. | rýchlosť v zákrute v percentách nastavenej rýchlosti, keď je auto najviac mimo stredu čiary; 100 % znamená bez spomalenia | 10 až 100 % | 1 | 100 % |
+| Brzdna draha | na akej dráhe pred cieľom auto plynulo spomaľuje | najmenej podľa rýchlosti (pozri nižšie) až 60 cm | 1 | 20 cm |
+| Trasa | Ciara (sleduje čiaru) alebo Rovno (bez čiary, napr. keď senzor čiary nefunguje); v režime Rovno sa Sila zatacania a Rychl. v zakr. nepoužijú | | | Ciara |
+
+**Najkratšia brzdná dráha závisí od rýchlosti**, aby auto pred cieľom vždy stihlo spomaliť a nenarazilo. Dráha potrebná na zastavenie rastie so štvorcom rýchlosti, preto je najkratšia brzdná dráha `MIN_BRZDA_80_CM` × (Rychlost / 80)², zaokrúhlená nahor: pri 15 % je to 2 cm, pri 40 % 9 cm, pri 60 % 20 cm a pri 80 % 35 cm. Brzdná dráha sa nedá nastaviť pod toto minimum. Keď hráč zvýši rýchlosť, brzdná dráha sa podľa potreby predĺži sama, pri znížení rýchlosti sa neskráti. Hodnota 35 cm je odhad a overí sa v labe (test 9 v ťaháku).
+
+Najnižšia rýchlosť je `MIN_VYKON`, aby hráč nemohol nastaviť výkon, pri ktorom motory stoja pod prúdom. Rýchlosť ostáva najviac 80 %. Motorom by neublížilo ani 100 %, ale auto by potrebovalo ešte väčšiu rezervu na zastavenie.
+
+**Ako sa nastavenia skladajú.** Výkon je `Rychlost × min(rozjazd, brzdenie) × zákruta`. Zastaviť auto môžu len rozjazd na začiatku a brzdenie pred cieľom. Spomalenie v zákrute zníži výkon najviac na `MIN_VYKON`, takže auto v zákrute nezastane. Žiadne koleso nejde rýchlejšie, než je aktuálny výkon. Pri zatáčaní sa spomalí vnútorné koleso a vonkajšie sa nezrýchli. Inak by auto v zákrute alebo pri brzdení pred stenou išlo rýchlejšie, než hráč nastavil.
+
+Spomalenie v zákrute sa riadi odchýlkou od čiary. P regulátor má v oblúku stálu odchýlku, takže čím ostrejší oblúk, tým väčšie spomalenie. Spomalí aj pri kývaní na rovinke.
 
 ### Jazda
 
 1. Hráč nastaví parametre v menu a stlačí A.
 2. Odpočet 3 s. Auto stojí a meria zrýchlenie v pokoji, voči ktorému sa potom počítajú otrasy.
 3. Auto sa rozbieha podľa parametra Rozjazd. Na čiare ho riadi P regulátor podľa odchýlky zo senzora čiary.
-4. Keď je prekážka bližšie ako `STOP_CM` + Brzdenie, výkon klesá úmerne vzdialenosti. Pri `STOP_CM` (8 cm) auto zastaví. To je cieľ aj bezpečnostné zastavenie.
-5. Auto zastaví aj vtedy, keď 0,5 s nevidí čiaru, keď hráč stlačí B alebo po 60 s.
+4. Keď je prekážka bližšie ako `STOP_CM` + Brzdna draha, výkon klesá úmerne vzdialenosti až na `MIN_VYKON`. Pri `STOP_CM` (8 cm) auto zastaví. Vďaka najkratšej brzdnej dráhe prichádza k tomuto bodu vždy pomaly, pri akejkoľvek nastavenej rýchlosti. To je cieľ aj bezpečnostné zastavenie. Pri brzdení sa berie menšie z dvoch posledných meraní, aby jedno chybné meranie auto pred stenou nezrýchlilo.
+5. Keď auto nevidí čiaru, ide hneď len rýchlosťou `MIN_VYKON`, aby neodišlo ďaleko od trate, napríklad k hrane stola. Zastaví aj vtedy, keď 0,5 s nevidí čiaru, keď hráč stlačí B, po 60 s, keď má výkon, ale vzdialenosť k prekážke sa 2 s nemení (`zaseknute`), a keď meranie vzdialenosti blízko prekážky naraz vyskočí o viac ako 30 cm (`senzor`). Senzor tesne pred prekážkou môže ukazovať veľkú vzdialenosť a auto by tlačilo do steny. Ak program v jazde spadne na chybe, motory sa aj tak zastavia.
 6. Hráč zadá, či loptička ostala v nádobe. Displej ukáže čas, priemerné otrasy, špičku otrasov, dôvod zastavenia a rekord.
 
 Jazda je úspešná, keď auto zastavilo v cieli a loptička ostala v nádobe. Rekord je najkratší čas úspešnej jazdy.
@@ -103,7 +115,7 @@ Jazda je úspešná, keď auto zastavilo v cieli a loptička ostala v nádobe. R
 | N1 | zastavenie pred stenou pri predvolenom nastavení | bez dotyku v 5 z 5 pokusov |
 | N2 | jazda po čiare so zákrutou | auto dôjde do cieľa v 4 z 5 pokusov |
 | N3 | zmena parametrov | zmena sa prejaví pri ďalšej jazde: pomalší rozjazd je vidieť a dlhšie brzdenie zastaví plynulejšie |
-| N4 | kompromis | pri predvolenom nastavení loptička ostane v nádobe, pri rýchlosti 80 % bez rozjazdu a brzdenia spadne aspoň raz z 3 |
+| N4 | kompromis | pri predvolenom nastavení loptička ostane v nádobe, pri rýchlosti 80 % bez rozjazdu a s najkratšou brzdnou dráhou spadne aspoň raz z 3 |
 | N5 | bezpečnosť | auto po zapnutí stojí, zastaví tlačidlom B aj po zdvihnutí z čiary |
 | N6 | návod | človek mimo tímu podľa návodu spustí jazdu bez našej pomoci |
 

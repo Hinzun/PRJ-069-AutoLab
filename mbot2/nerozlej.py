@@ -3,7 +3,9 @@
 # Správanie opisuje docs/moznost-nerozlej.md, kapitola Program na aute.
 #
 # Ovládanie: joystick hore/dole vyberá riadok, doľava/doprava mení hodnotu,
-# tlačidlo A spustí jazdu, tlačidlo B jazdu zastaví alebo vráti späť do menu.
+# podržaním sa hodnota mení opakovane a po chvíli rýchlejšie.
+# Tlačidlo A (štvorec) spustí jazdu, tlačidlo B (trojuholník) jazdu zastaví
+# alebo vráti späť do menu.
 # Na displeji je text bez diakritiky, lebo nevieme, či ju písmo CyberPi zvládne.
 
 from time import sleep
@@ -12,33 +14,56 @@ import cyberpi
 import mbot2
 import mbuild
 
-VERZIA = "0.1"
+VERZIA = "0.3"
+
+# Značky tlačidiel na displeji: A má na CyberPi štvorec, B trojuholník.
+ZNAK_A = "[]"
+ZNAK_B = "/\\"
 
 # ---------------------------------------------------------------------------
 # Konštanty, ktoré sa dolaďujú na aute (pozri README, prvá návšteva v labe)
 # ---------------------------------------------------------------------------
 SMER_CIARY = 1        # ak auto pri sledovaní čiary uteká od čiary, zmeň na -1
 STOP_CM = 8           # pri tejto vzdialenosti od prekážky auto stojí
+MIN_BRZDA_80_CM = 35  # najkratšia brzdná dráha pri rýchlosti 80 %, pri nižšej klesá so štvorcom
 MIN_VYKON = 15        # najnižší výkon v %, pri ktorom sa auto ešte pohne
 CIARA_STRATENA_S = 0.5  # po takom čase bez čiary auto zastaví
 MAX_JAZDA_S = 60      # bezpečnostný limit dĺžky jazdy
 PERIODA_S = 0.02      # perióda riadiacej slučky
 TEST_VYKON = 30       # výkon pri skúšobnej jazde v teste senzorov
 
+# Kontrola ultrazvukového senzora počas jazdy
+BLIZKO_CM = 30        # bližšie než toto sa skok v meraní berie ako chyba senzora
+SKOK_CM = 30          # o toľko môže meranie naraz narásť, kým je auto blízko
+ZASEKNUTE_S = 2.0     # auto má výkon, ale vzdialenosť sa toľko sekúnd nemení
+ZASEKNUTE_CM = 2      # zmena menšia než toto sa neráta ako pohyb
+ZASEKNUTE_DOSAH_CM = 100  # ďalej senzor meria nespoľahlivo, kontrola sa nerobí
+
+# Menu
+VIDITELNE_POLOZKY = 7     # koľko položiek menu sa zmestí na displej naraz
+OPAKUJ_PO_S = 0.4         # po takom čase podržania sa hodnota začne meniť opakovane
+OPAKUJ_KAZDYCH_S = 0.12   # perióda opakovania
+ZRYCHLI_PO_S = 1.5        # po takom čase podržania sa opakovanie zrýchli
+OPAKUJ_RYCHLO_S = 0.04    # perióda zrýchleného opakovania
+
 TRASA_NAZVY = ("Ciara", "Rovno")
 
-# Parametre, ktoré nastavuje hráč: kľúč, text na displeji, min, max, krok, predvolené, jednotka
+# Parametre, ktoré nastavuje hráč: kľúč, text na displeji, min, max, krok, predvolené, jednotka.
+# Poradie zodpovedá priebehu jazdy: rozjazd, zákruty, brzdenie.
+# Najnižšia rýchlosť je MIN_VYKON, aby nastavená rýchlosť vždy auto pohla.
 PARAMETRE = (
-    ("rychlost", "Rychlost", 20, 80, 5, 40, "%"),
-    ("rozjazd", "Rozjazd", 0.0, 3.0, 0.5, 1.0, "s"),
-    ("brzdenie", "Brzdenie", 0, 40, 5, 20, "cm"),
-    ("zatacanie", "Zatacanie", 1, 10, 1, 4, ""),
+    ("rychlost", "Rychlost", MIN_VYKON, 80, 1, 40, "%"),
+    ("rozjazd", "Rozjazd", 0.0, 3.0, 0.1, 1.0, "s"),
+    ("zatacanie", "Sila zatacania", 1, 100, 1, 40, ""),
+    ("zakruty", "Rychl. v zakr.", 10, 100, 1, 100, "%"),
+    ("brzdenie", "Brzdna draha", 0, 60, 1, 20, "cm"),   # spodnú hranicu dvíha min_brzdna_draha
     ("trasa", "Trasa", 0, 1, 1, 0, ""),
 )
-POLOZKY_MENU = len(PARAMETRE) + 2   # parametre, Test senzorov, Vysledky
-POLOZKA_TEST = len(PARAMETRE)
-POLOZKA_VYSLEDKY = len(PARAMETRE) + 1
+POLOZKY_MENU = len(PARAMETRE) + 2   # parametre, Vysledky, Test senzorov
+POLOZKA_VYSLEDKY = len(PARAMETRE)
+POLOZKA_TEST = len(PARAMETRE) + 1
 MAX_HISTORIA = 6
+JOYSTICK = ("up", "down", "left", "right")
 
 
 # ---------------------------------------------------------------------------
@@ -56,21 +81,42 @@ def predvolene_hodnoty():
     return {p[0]: p[5] for p in PARAMETRE}
 
 
+def min_brzdna_draha(rychlost):
+    """Najkratšia brzdná dráha v cm, na ktorej auto pri danej rýchlosti stihne spomaliť.
+
+    Dráha potrebná na zastavenie rastie so štvorcom rýchlosti (pohybová energia),
+    preto MIN_BRZDA_80_CM × (rychlost / 80)², zaokrúhlené nahor:
+    15 % -> 2 cm, 40 % -> 9 cm, 60 % -> 20 cm, 80 % -> 35 cm.
+    """
+    cm = MIN_BRZDA_80_CM * rychlost * rychlost / 6400.0
+    cele = int(cm)
+    return cele if cele == cm else cele + 1
+
+
 def platne_hodnoty(hodnoty):
     """Vráti kópiu, v ktorej je každý parameter v povolenom rozsahu."""
     vysledok = {}
     for kluc, _text, dole, hore, _krok, predvolene, _jednotka in PARAMETRE:
         vysledok[kluc] = obmedz(hodnoty.get(kluc, predvolene), dole, hore)
+    vysledok["brzdenie"] = max(vysledok["brzdenie"], min_brzdna_draha(vysledok["rychlost"]))
     return vysledok
 
 
 def zmen_parameter(hodnoty, index, smer):
-    """Posunie parameter s indexom o jeden krok (smer +1 alebo -1)."""
+    """Posunie parameter s indexom o jeden krok (smer +1 alebo -1).
+
+    Brzdná dráha nejde pod minimum pre nastavenú rýchlosť. Keď hráč zvýši
+    rýchlosť, brzdná dráha sa podľa potreby predĺži sama.
+    """
     kluc, _text, dole, hore, krok, _predvolene, _jednotka = PARAMETRE[index]
+    if kluc == "brzdenie":
+        dole = min_brzdna_draha(hodnoty["rychlost"])
     nova = obmedz(hodnoty[kluc] + smer * krok, dole, hore)
     if isinstance(krok, float):
-        nova = round(nova, 1)
+        nova = round(nova, 1)   # aby sa po mnohých krokoch 0.1 nenahromadila chyba
     hodnoty[kluc] = nova
+    if kluc == "rychlost":
+        hodnoty["brzdenie"] = max(hodnoty["brzdenie"], min_brzdna_draha(nova))
     return nova
 
 
@@ -84,6 +130,42 @@ def text_parametra(index, hodnoty):
     return "{} {}{}".format(text, hodnota, jednotka)
 
 
+def prvy_viditelny(vyber, pocet=POLOZKY_MENU, viditelne=VIDITELNE_POLOZKY):
+    """Index prvej položky na displeji; vybraná položka je čo najbližšie k stredu."""
+    return obmedz(vyber - viditelne // 2, 0, max(0, pocet - viditelne))
+
+
+class Opakovanie:
+    """Joystick: krok pri stlačení, pri podržaní opakovane a potom rýchlejšie."""
+
+    def __init__(self):
+        self.od = None
+        self.dalsie = 0.0
+        self.cakaj_pustenie = False
+
+    def obnov(self, drzane):
+        """Po návrate do menu sa ignoruje smer, ktorý je ešte držaný."""
+        self.od = None
+        self.cakaj_pustenie = drzane
+
+    def krok(self, drzane, teraz):
+        if not drzane:
+            self.od = None
+            self.cakaj_pustenie = False
+            return False
+        if self.cakaj_pustenie:
+            return False
+        if self.od is None:
+            self.od = teraz
+            self.dalsie = teraz + OPAKUJ_PO_S
+            return True
+        if teraz >= self.dalsie:
+            rychlo = teraz - self.od >= ZRYCHLI_PO_S
+            self.dalsie = teraz + (OPAKUJ_RYCHLO_S if rychlo else OPAKUJ_KAZDYCH_S)
+            return True
+        return False
+
+
 def faktor_rozjazdu(t, rozjazd_s):
     """0 až 1: ako ďaleko je rozjazd po t sekundách."""
     if rozjazd_s <= 0:
@@ -91,33 +173,78 @@ def faktor_rozjazdu(t, rozjazd_s):
     return obmedz(t / rozjazd_s, 0.0, 1.0)
 
 
-def faktor_brzdenia(vzdialenost_cm, brzdenie_cm):
+def faktor_brzdenia(vzdialenost_cm, brzdenie_cm, stop):
     """0 až 1: plný výkon ďaleko od prekážky, lineárne spomalenie na brzdnej dráhe."""
-    if vzdialenost_cm <= STOP_CM:
+    if vzdialenost_cm <= stop:
         return 0.0
     if brzdenie_cm <= 0:
         return 1.0
-    return obmedz((vzdialenost_cm - STOP_CM) / brzdenie_cm, 0.0, 1.0)
+    return obmedz((vzdialenost_cm - stop) / brzdenie_cm, 0.0, 1.0)
 
 
-def cielovy_vykon(rychlost, f_rozjazd, f_brzda):
-    """Výkon v %, ktorý má auto mať. Pri pohybe nikdy menej než MIN_VYKON."""
+def faktor_zakruty(odchylka, zakruty_pct):
+    """0.1 až 1: spomalenie podľa toho, ako ďaleko je auto od stredu čiary.
+
+    Pri odchýlke 100 ide auto na zakruty_pct percent výkonu, na čiare na plný.
+    """
+    mimo = obmedz(abs(odchylka), 0, 100) / 100.0
+    return 1.0 - (1.0 - zakruty_pct / 100.0) * mimo
+
+
+def cielovy_vykon(rychlost, f_rozjazd, f_brzda, f_zakruty=1.0):
+    """Výkon v %, ktorý má auto mať.
+
+    Zastaviť môže len rozjazd na začiatku a brzdenie. Pri pohybe je výkon aspoň
+    MIN_VYKON (inak by motory stáli pod prúdom) a nikdy nie viac než rychlost.
+    """
     faktor = min(f_rozjazd, f_brzda)
     if faktor <= 0:
         return 0
-    return max(MIN_VYKON, rychlost * faktor)
+    return min(rychlost, max(MIN_VYKON, rychlost * faktor * f_zakruty))
 
 
 def vykon_kolies(zaklad, odchylka, zatacanie, smer=SMER_CIARY):
     """P regulátor sledovania čiary.
 
     odchylka je -100 až 100 zo senzora (záporná: auto je vľavo od čiary).
-    Pri zatacanie 5 a odchylke 100 sa vnútorné koleso zastaví.
+    Pri zatacanie 50 a odchýlke 100 sa vnútorné koleso zastaví.
+    Žiadne koleso nejde rýchlejšie než zaklad: rozdiel medzi kolesami ostáva,
+    ale vonkajšie koleso sa nezrýchli. Inak by auto v zákrute alebo pri brzdení
+    pred stenou išlo rýchlejšie, než hráč nastavil.
     """
-    korekcia = smer * (odchylka / 100.0) * zaklad * (zatacanie / 5.0)
-    lave = obmedz(zaklad - korekcia, -100, 100)
-    prave = obmedz(zaklad + korekcia, -100, 100)
-    return lave, prave
+    korekcia = smer * (odchylka / 100.0) * zaklad * (zatacanie / 50.0)
+    lave = zaklad - korekcia
+    prave = zaklad + korekcia
+    navyse = max(lave, prave) - zaklad
+    if navyse > 0:
+        lave -= navyse
+        prave -= navyse
+    return obmedz(lave, -zaklad, zaklad), obmedz(prave, -zaklad, zaklad)
+
+
+def chyba_merania(d, predtym):
+    """True, keď meranie blízko prekážky naraz vyskočí. Auto ide dopredu,
+    takže vzdialenosť má klesať; skok znamená chybu senzora alebo prekážku
+    tesne pred senzorom, ktorú už nevidí."""
+    return predtym is not None and predtym < BLIZKO_CM and d > predtym + SKOK_CM
+
+
+class Zaseknutie:
+    """Zistí, že auto má výkon, ale vzdialenosť k prekážke sa nemení."""
+
+    def __init__(self):
+        self.d = None
+        self.od = 0.0
+
+    def krok(self, t, d, vykon):
+        if vykon <= 0 or d >= ZASEKNUTE_DOSAH_CM:
+            self.d = None
+            return False
+        if self.d is None or abs(d - self.d) >= ZASEKNUTE_CM:
+            self.d = d
+            self.od = t
+            return False
+        return t - self.od > ZASEKNUTE_S
 
 
 def odchylka_zrychlenia(vzorka, zaklad):
@@ -169,6 +296,9 @@ def cas():
 
 def jazdi(lave, prave):
     # Pravý motor je otočený, preto dopredu znamená (+, -).
+    # Celé čísla a rozsah -100 až 100, aby motorom nikdy neprišla neplatná hodnota.
+    lave = int(round(obmedz(lave, -100, 100)))
+    prave = int(round(obmedz(prave, -100, 100)))
     mbot2.drive_power(lave, -prave)
 
 
@@ -177,7 +307,10 @@ def zastav():
 
 
 def vzdialenost():
-    return mbuild.ultrasonic2.get(1)
+    d = mbuild.ultrasonic2.get(1)
+    if d is None or d < 0:
+        return 0   # neplatné meranie berieme ako prekážku tesne pred autom
+    return d
 
 
 def odchylka_ciary():
@@ -228,11 +361,16 @@ def obnov_tlacidla():
 def text_menu(vyber, hodnoty, historia):
     rekord = najlepsi_cas(historia)
     riadky = ["NEROZLEJ " + ("R:{:.1f}s".format(rekord) if rekord is not None else "v" + VERZIA)]
-    for i in range(len(PARAMETRE)):
-        riadky.append((">" if i == vyber else " ") + text_parametra(i, hodnoty))
-    riadky.append((">" if vyber == POLOZKA_TEST else " ") + "Test senzorov")
-    riadky.append((">" if vyber == POLOZKA_VYSLEDKY else " ") + "Vysledky")
-    riadky.append("A=start </>=zmen")
+    prvy = prvy_viditelny(vyber)
+    for i in range(prvy, min(POLOZKY_MENU, prvy + VIDITELNE_POLOZKY)):
+        if i < len(PARAMETRE):
+            text = text_parametra(i, hodnoty)
+        elif i == POLOZKA_TEST:
+            text = "Test senzorov"
+        else:
+            text = "Vysledky"
+        riadky.append((">" if i == vyber else " ") + text)
+    riadky.append(ZNAK_A + "=start </>=zmen")
     return "\n".join(riadky)
 
 
@@ -241,7 +379,7 @@ def odpocet():
     sucet = [0.0, 0.0, 0.0]
     pocet = 0
     for n in (3, 2, 1):
-        novy_displej("NEROZLEJ\n\n   {}\n\nB = zrusit".format(n))
+        novy_displej("NEROZLEJ\n\n   {}\n\n{} = zrusit".format(n, ZNAK_B))
         cyberpi.audio.play_tone(600, 0.1)
         for _ in range(9):
             if cyberpi.controller.is_press("b"):
@@ -261,50 +399,75 @@ def jazda(hodnoty):
     if zaklad is None:
         return None
     otrasy = Otrasy(zaklad)
-    novy_displej("JAZDA\n\nB = stop")
+    novy_displej("JAZDA\n\n" + ZNAK_B + " = stop")
     led(0, 0, 255)
     ciara = int(hodnoty["trasa"]) == 0
+    stop = STOP_CM
+    zaseknutie = Zaseknutie()
     start = cas()
     bez_ciary_od = None
     blizko = 0
+    d_predtym = None
     dovod = "ciel"
-    while True:
-        t = cas() - start
-        if cyberpi.controller.is_press("b"):
-            dovod = "stop B"
-            break
-        if t > MAX_JAZDA_S:
-            dovod = "cas"
-            break
-        d = vzdialenost()
-        # zastavíme až pri dvoch meraniach za sebou, jedno chybné meranie nestačí
-        blizko = blizko + 1 if d <= STOP_CM else 0
-        if blizko >= 2:
-            dovod = "ciel"
-            break
-        vykon = cielovy_vykon(hodnoty["rychlost"], faktor_rozjazdu(t, hodnoty["rozjazd"]),
-                              faktor_brzdenia(d, hodnoty["brzdenie"]))
-        if ciara:
-            if vidi_ciaru():
-                bez_ciary_od = None
-            elif bez_ciary_od is None:
-                bez_ciary_od = t
-            elif t - bez_ciary_od > CIARA_STRATENA_S:
-                dovod = "bez ciary"
+    try:
+        while True:
+            t = cas() - start
+            if cyberpi.controller.is_press("b"):
+                dovod = "stop " + ZNAK_B
                 break
-            lave, prave = vykon_kolies(vykon, odchylka_ciary(), hodnoty["zatacanie"])
-        else:
-            lave, prave = vykon, vykon
-        jazdi(lave, prave)
-        otrasy.pridaj(zrychlenie())
-        sleep(PERIODA_S)
-    zastav()
-    led(0, 0, 0)
+            if t > MAX_JAZDA_S:
+                dovod = "cas"
+                break
+            d = vzdialenost()
+            if chyba_merania(d, d_predtym):
+                dovod = "senzor"
+                break
+            # zastavíme až pri dvoch meraniach za sebou, jedno chybné meranie nestačí
+            blizko = blizko + 1 if d <= stop else 0
+            if blizko >= 2:
+                dovod = "ciel"
+                break
+            # pri brzdení berieme menšie z dvoch meraní, aby jedno chybné
+            # meranie auto pred prekážkou nezrýchlilo
+            d_brzda = d if d_predtym is None else min(d, d_predtym)
+            d_predtym = d
+            f_rozjazd = faktor_rozjazdu(t, hodnoty["rozjazd"])
+            f_brzda = faktor_brzdenia(d_brzda, hodnoty["brzdenie"], stop)
+            if ciara:
+                vidi = vidi_ciaru()
+                if vidi:
+                    bez_ciary_od = None
+                elif bez_ciary_od is None:
+                    bez_ciary_od = t
+                elif t - bez_ciary_od > CIARA_STRATENA_S:
+                    dovod = "bez ciary"
+                    break
+                odchylka = odchylka_ciary()
+                vykon = cielovy_vykon(hodnoty["rychlost"], f_rozjazd, f_brzda,
+                                      faktor_zakruty(odchylka, hodnoty["zakruty"]))
+                if not vidi and vykon > 0:
+                    # bez čiary ide auto len pomaly, kým ju nenájde alebo nezastaví,
+                    # aby za CIARA_STRATENA_S neodišlo ďaleko od trate (napr. k hrane stola)
+                    vykon = MIN_VYKON
+                lave, prave = vykon_kolies(vykon, odchylka, hodnoty["zatacanie"])
+            else:
+                vykon = cielovy_vykon(hodnoty["rychlost"], f_rozjazd, f_brzda)
+                lave, prave = vykon, vykon
+            if zaseknutie.krok(t, d, vykon):
+                dovod = "zaseknute"
+                break
+            jazdi(lave, prave)
+            otrasy.pridaj(zrychlenie())
+            sleep(PERIODA_S)
+    finally:
+        # zastaví aj vtedy, keď program v slučke spadne na chybe
+        zastav()
+        led(0, 0, 0)
     return cas() - start, otrasy, dovod
 
 
 def opytaj_loptu():
-    novy_displej("Je loptica\nv nadobe?\n\nA = ano\nB = spadla")
+    novy_displej("Je loptica\nv nadobe?\n\n" + ZNAK_A + " = ano\n" + ZNAK_B + " = spadla")
     obnov_tlacidla()   # aby sa nerátalo B, ktoré ešte držíš po zastavení jazdy
     while True:
         if stlacene("a"):
@@ -324,7 +487,7 @@ def ukaz_vysledok(v, historia):
         "Koniec: " + v["dovod"],
         "Loptica: " + ("OK" if v["lopta"] else "SPADLA"),
         "Rekord: " + ("{:.1f} s".format(rekord) if rekord is not None else "-"),
-        "B = spat",
+        ZNAK_B + " = spat",
     )))
     if v["uspech"]:
         led(0, 255, 0)
@@ -343,7 +506,7 @@ def ukaz_historiu(historia):
         riadky.append(text_vysledku(i + 1, historia[i]))
     if not historia:
         riadky.append("zatial ziadne")
-    riadky.append("B = spat")
+    riadky.append(ZNAK_B + " = spat")
     novy_displej("\n".join(riadky))
     obnov_tlacidla()
     while not stlacene("b"):
@@ -355,6 +518,7 @@ def test_senzorov():
     obnov_tlacidla()
     cyberpi.display.clear()
     zaklad = zrychlenie()
+    stop = STOP_CM
     while True:
         d = vzdialenost()
         zobraz("\n".join((
@@ -364,15 +528,17 @@ def test_senzorov():
             "Vzdial: {} cm".format(d),
             "Otras: {:.1f}".format(odchylka_zrychlenia(zrychlenie(), zaklad)),
             "Bateria: {}%".format(cyberpi.get_extra_battery()),   # batéria v podvozku mBot2
-            "A=1s dopredu",
-            "B=spat",
+            ZNAK_A + "=1s dopredu",
+            ZNAK_B + "=spat",
         )))
-        if stlacene("a") and d > STOP_CM + 10:
-            jazdi(TEST_VYKON, TEST_VYKON)
-            koniec = cas() + 1
-            while cas() < koniec and vzdialenost() > STOP_CM:
-                sleep(PERIODA_S)
-            zastav()
+        if stlacene("a") and d > stop + 30:   # 1 s jazdy bez brzdenia potrebuje miesto
+            try:
+                jazdi(TEST_VYKON, TEST_VYKON)
+                koniec = cas() + 1
+                while cas() < koniec and vzdialenost() > stop:
+                    sleep(PERIODA_S)
+            finally:
+                zastav()
         if stlacene("b"):
             return
         sleep(0.2)
@@ -381,29 +547,40 @@ def test_senzorov():
 # ---------------------------------------------------------------------------
 # Hlavný program
 # ---------------------------------------------------------------------------
+def obnov_joystick(opakovania):
+    for meno in JOYSTICK:
+        opakovania[meno].obnov(cyberpi.controller.is_press(meno))
+
+
 def main():
     zastav()                    # po zapnutí auto vždy stojí
     cyberpi.timer.reset()
     hodnoty = platne_hodnoty(predvolene_hodnoty())
     historia = []
     vyber = 0
+    opakovania = {meno: Opakovanie() for meno in JOYSTICK}
     obnov_tlacidla()
+    obnov_joystick(opakovania)
     novy_displej(text_menu(vyber, hodnoty, historia))
     while True:
+        teraz = cas()
+        # stav joysticku sa číta každú periódu, aby opakovanie fungovalo plynulo
+        krok = {meno: opakovania[meno].krok(cyberpi.controller.is_press(meno), teraz)
+                for meno in JOYSTICK}
         zmena = False
-        if stlacene("up"):
+        if krok["up"]:
             vyber = (vyber - 1) % POLOZKY_MENU
             zmena = True
-        elif stlacene("down"):
+        elif krok["down"]:
             vyber = (vyber + 1) % POLOZKY_MENU
             zmena = True
-        elif vyber < len(PARAMETRE) and stlacene("left"):
+        elif vyber < len(PARAMETRE) and krok["left"]:
             zmen_parameter(hodnoty, vyber, -1)
             zmena = True
-        elif vyber < len(PARAMETRE) and stlacene("right"):
+        elif vyber < len(PARAMETRE) and krok["right"]:
             zmen_parameter(hodnoty, vyber, 1)
             zmena = True
-        elif stlacene("a"):
+        elif stlacene("a"):     # A a B sa neopakujú, podržanie nespustí jazdu dvakrát
             if vyber == POLOZKA_TEST:
                 test_senzorov()
             elif vyber == POLOZKA_VYSLEDKY:
@@ -421,6 +598,7 @@ def main():
                     historia.append(v)
                     ukaz_vysledok(v, historia)
             obnov_tlacidla()
+            obnov_joystick(opakovania)
             zmena = True
         if zmena:
             novy_displej(text_menu(vyber, hodnoty, historia))
@@ -429,4 +607,7 @@ def main():
 
 # Na PC v testoch sa namiesto CyberPi načíta náhrada s IS_STUB = True a main() sa nespustí.
 if not getattr(cyberpi, "IS_STUB", False):
-    main()
+    try:
+        main()
+    finally:
+        zastav()                # auto stojí, aj keď program skončí chybou
