@@ -8,12 +8,15 @@
 4. Po jazde hráč zadá, či loptička ostala v nádobe, a zapíše čas a otrasy do pracovného listu.
 5. Hráči porovnajú nastavenia a hľadajú najrýchlejšiu jazdu bez pádu loptičky.
 
+Namiesto joysticku sa dá jazda nastaviť a spustiť aj z notebooku cez Wi-Fi (od verzie 0.4). Výsledky všetkých jázd sa vtedy ukladajú do tabuľky a CSV, takže ich hráči nemusia prepisovať. Postup je v [mbot2/pc/README.md](../../mbot2/pc/README.md). CyberPi vie len Wi-Fi na 2,4 GHz, poslúži hotspot z mobilu. Meno a heslo Wi-Fi sa vpisujú len do kópie programu v mBlocku, nikdy do repozitára.
+
 Podrobný návod a pracovný list pre učiteľa sú TODO.
 
 ## Bezpečnosť
 
 - Po zapnutí auto stojí, kým hráč nespustí jazdu.
-- Auto zastaví pred prekážkou, pri strate čiary, tlačidlom B, po 60 s, pri zaseknutí a pri chybe senzora vzdialenosti. Motory stoja aj vtedy, keď program spadne na chybe.
+- Tlačidlo B zastaví jazdu vždy, aj keď ju spustil notebook a aj keď vypadne Wi-Fi.
+- Auto zastaví pred prekážkou, pri strate čiary (po 1,5 s), tlačidlom B, po 60 s, pri zaseknutí a pri chybe senzora vzdialenosti. Motory stoja aj vtedy, keď program spadne na chybe.
 - V nádobe je len loptička, nikdy voda.
 - Trasa nemá viesť k hrane stola.
 

@@ -120,6 +120,7 @@ Jazda je úspešná, keď auto zastavilo v cieli a loptička ostala v nádobe. R
 | N4 | kompromis | pri predvolenom nastavení loptička ostane v nádobe, pri rýchlosti 80 % bez rozjazdu a s najkratšou brzdnou dráhou spadne aspoň raz z 3 |
 | N5 | bezpečnosť | auto po zapnutí stojí, zastaví tlačidlom B aj po zdvihnutí z čiary |
 | N6 | návod | človek mimo tímu podľa návodu spustí jazdu bez našej pomoci |
+| N7 | spojenie s notebookom (voliteľné, od verzie 0.4) | nastavenie z notebooku sa prejaví v menu auta; Štart a STOP z notebooku fungujú; tlačidlo B zastaví aj jazdu spustenú z notebooku; výsledok jazdy sa objaví v tabuľke a v CSV |
 
 ## Voliteľné doplnky
 
@@ -131,6 +132,7 @@ Pridáme ich, iba ak bude hotové všetko z Must a ostane čas. Sú zoradené od
 | diagram príčinných väzieb (vyššie) prekresliť do EA | asi 30 min | systémový pohľad aj v triednom modeli |
 | tabuľka kompromisu: 3 rýchlosti × 3 jazdy, zapísať čas a či loptička spadla | asi 30 min v labe | podklad pre fázu Testing a jeden graf do prezentácie |
 | krátke video jazdy | asi 15 min | podklad pre prezentáciu a stránku projektu |
+| spojenie s notebookom cez Wi-Fi: nastavenia, štart, stop, výsledky v tabuľke a CSV | hotové vo verzii 0.4 (Samuel) | výsledky meraní sa zapisujú samé, z CSV sa dá spraviť graf kompromisu |
 
 **LemonTree** sa v predmete používa na zlúčenie zmien v triednom EA modeli. Podľa toho, čo si pamätáme z cvičenia, nie je potrebný, a kým nebudeme meniť spoločný model naraz viacerí, nič nám neprinesie. Preto ho nepridávame.
 

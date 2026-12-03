@@ -5,7 +5,7 @@
 ## Čo práve platí
 
 - **Pracujeme na možnosti [Nerozlej](moznost-nerozlej.md).** Tím ju formálne nepotvrdil, ale pre posun projektu podľa nej pracujeme a cvičiaci proti tomu nič nemá. Brzdná výzva a verzia s ESP32 sú odložené.
-- **Program pre auto je napísaný** v [mbot2/](../mbot2/) (verzia 0.3 vo vetve `nerozlej`) a prešiel 43 testami na PC. Na aute sa skúša prvý raz 3. 12. 2026.
+- **Program pre auto je napísaný** v [mbot2/](../mbot2/) (verzia 0.4 vo vetve `nerozlej`) a prešiel 59 testami na PC. Od 3. 12. 2026 beží na aute. Verzia 0.4 pridala voliteľné spojenie s notebookom cez Wi-Fi.
 - **Autá si domov nepožičiame.** Do SmartLabu chodíme občas a program skúšame tam, preto má každá návšteva pripravený postup.
 - **Nákup dielov nie je potrebný.** Tlačiť v SmartLabe smieme, malá nádoba vyjde na pár centov.
 - **Finálna prezentácia** bude v januári 2027, presný dátum zatiaľ nepoznáme. Podľa cvičiaceho zrejme nebude v PowerPointe, [podklady](prezentacia.md) sú pripravené ako kostra. Prezentovať budeme z tímovej stránky projektu na GitHub Pages, zostavenej z [dokumentácie podľa SDLC](sdlc/README.md), a so živým demom na požičanom aute.
@@ -14,7 +14,7 @@
 
 | Možnosť | Auto | Stav |
 |---|---|---|
-| [Nerozlej](moznost-nerozlej.md) | požičaný mBot2 | **pracovný výber**, program napísaný, na aute neoverený |
+| [Nerozlej](moznost-nerozlej.md) | požičaný mBot2 | **pracovný výber**, program beží na aute, akceptačné testy čakajú |
 | [AutoLab s ESP32](../archiv/esp32/navrh-zadania.md) | vlastné, treba kúpiť diely | odložené; firmvér a stránka sú napísané, na hardvéri neoverené |
 | [Brzdná výzva](../archiv/brzdna-vyzva.md) | požičaný mBot2 | odložené |
 
@@ -49,10 +49,10 @@ Podrobné rozdelenie práce medzi tím a Claude aj s návrhmi rozšírení je v 
 | # | Krok | Kto | Stav |
 |---|---|---|---|
 | 1 | napísať program pre auto a testy na PC | Erik s Claude | hotové 16. 11. 2026 |
-| 2 | prvá návšteva v labe podľa [ťaháku](../mbot2/tahak-lab.md), s kartónovým podnosom | tím | prebieha 3. 12. 2026 |
+| 2 | prvá návšteva v labe podľa [ťaháku](../mbot2/tahak-lab.md), s kartónovým podnosom | tím | 3. 12. 2026, výsledky doplniť |
 | 3 | opraviť program podľa výsledkov návštevy | Erik s Claude | čaká na krok 2 |
 | 4 | navrhnúť a vytlačiť nádobu s držiakom | TODO | čaká na krok 2 (rozmery a miesto na aute) |
-| 5 | akceptačné testy N1 až N6 z [Nerozlej](moznost-nerozlej.md#akceptačné-testy) | TODO | TODO |
+| 5 | akceptačné testy N1 až N7 z [Nerozlej](moznost-nerozlej.md#akceptačné-testy) | TODO | TODO |
 | 6 | návod a pracovný list pre učiteľa | TODO | TODO |
 | 7 | rozdeliť úlohy a témy KNIFE, upraviť Project Summary | tím | po kroku 3 |
 | 8 | podklady k [prezentácii](prezentacia.md), fotky a video | tím | TODO |

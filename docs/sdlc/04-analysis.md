@@ -14,6 +14,7 @@ Požiadavky sú z rozsahu *Must* v [Nerozlej](../moznost-nerozlej.md#rozsah). Ku
 | P6 | po zapnutí auto stojí; zastaví pri strate čiary, tlačidlom B, po 60 s, pri zaseknutí a pri chybe senzora | N5 a testy na PC |
 | P7 | nádoba nezakrýva displej, joystick ani senzory | kontrola v labe |
 | P8 | učiteľ spustí hru podľa návodu bez pomoci tímu | N6 |
+| P9 | voliteľne: nastavenia, štart, stop a výsledky cez notebook; bezpečnosť nezávisí od siete | N7 a testy na PC |
 
 ## Obmedzenia
 
@@ -21,6 +22,7 @@ Požiadavky sú z rozsahu *Must* v [Nerozlej](../moznost-nerozlej.md#rozsah). Ku
 - Každý parameter sa pred jazdou obmedzí na povolený rozsah.
 - Autá sú požičané a domov si ich nepožičiame, program skúšame len pri návštevách labu.
 - V nádobe žiadna voda, len loptička.
+- Meno a heslo Wi-Fi sa nesmú dostať do repozitára, je verejný.
 - Auto nevidí pohyb loptičky. Akcelerometer meria otrasy auta a pád loptičky zadá hráč po jazde.
 
 ## Rozhodnutia a riziká

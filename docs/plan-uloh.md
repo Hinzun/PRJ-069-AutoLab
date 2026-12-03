@@ -17,12 +17,12 @@
 
 | # | Úloha | Stav | Rozšírenia |
 |---|---|---|---|
-| C1 | oprava programu podľa výsledkov z labu, testy na PC | čaká na lab | **A** v Teste senzorov ukázať čísla, ktoré treba v labe odčítať · **B** výpis jázd do PC a graf (najprv overiť, či to CyberPi dovolí) · **C** krajšie texty na displeji · **D** automatické spomalenie podľa otrasov (mimo rozsahu) |
+| C1 | oprava programu podľa výsledkov z labu, testy na PC | čaká na lab | **A** v Teste senzorov ukázať čísla, ktoré treba v labe odčítať · **B** výpis jázd do PC (hotové vo verzii 0.4: aplikácia na notebooku ukladá CSV) · **C** krajšie texty na displeji · **D** automatické spomalenie podľa otrasov (mimo rozsahu) |
 | C2 | 3D model nádoby s držiakom v OpenSCAD; ak použijeme hotový tanierik, len držiak | čaká na rozmery auta, loptičky a tanierika | **A** parametrický model (hĺbka a priemer ako čísla) · **A** obrázky modelu do dokumentácie · **D** viac nádob s rôznou hĺbkou |
 | C3 | dokumentácia podľa [SDLC](sdlc/README.md) | kostra hotová 3. 12. 2026 | **A** diagramy v Mermaid (hotové) · **A** plán vs. dodané a zoznam zmien · **B** tímová stránka projektu na GitHub Pages · **C** anglická verzia |
 | C4 | mapovanie na [7Ds](7ds.md) | hotové 3. 12. 2026 | **A** D7 Lessons Learned po labe · **C** samostatná stránka pre každú oblasť |
 | C5 | návod na použitie a pracovný list pre učiteľa (*Must*) | TODO | **A** verzia na tlač (PDF), použije sa aj v teste N6 · **C** kartička s ovládaním na stôl |
-| C6 | spracovanie meraní: protokol N1–N6, tabuľka kompromisu, graf | čaká na merania | **A** graf rýchlosť × čas × pád loptičky · **B** porovnanie nameraných jázd s diagramom príčinných väzieb |
+| C6 | spracovanie meraní: protokol N1–N7, tabuľka kompromisu, graf z CSV | čaká na merania | **A** graf rýchlosť × čas × pád loptičky · **B** porovnanie nameraných jázd s diagramom príčinných väzieb |
 | C7 | kostry osobných výstupov: Project Outcomes, finálna prezentácia, pitch, otázky na reflexiu | TODO | **A** prezentácia ako webová stránka · **C** export do PDF |
 | C8 | koncepty KNIFE pre 4 ľudí | témy si tím vyberie neskôr | **A** ku každému príklad alebo obrázok z projektu · **C** anglické verzie |
 | C9 | prehľad pre denník aktivít z git logu a cesty projektu | TODO | **C** súhrn za každý týždeň |
@@ -34,7 +34,7 @@
 | # | Úloha | Kto | Rozšírenia |
 |---|---|---|---|
 | T1 | návštevy labu podľa [ťaháku](../mbot2/tahak-lab.md), výsledky a fotky poslať Claudovi | TODO | **A** každé zlyhanie natočiť na mobil |
-| T2 | merania: akceptačné testy N1–N6 a 3 rýchlosti × 3 jazdy ([07 Testing](sdlc/07-testing.md)) | TODO | **B** viac jázd a viac hráčov, porovnanie stratégií |
+| T2 | merania: akceptačné testy N1–N7, testy spojenia W1–W4 a 3 rýchlosti × 3 jazdy ([07 Testing](sdlc/07-testing.md)) | TODO | **B** viac jázd a viac hráčov, porovnanie stratégií |
 | T3 | 3D tlač v SmartLabe: rozmery auta, kartónový model, tlač, fotky, nastavenia tlače; prípadne hotový tanierik a jeho rozmery | TODO | **A** dve verzie nádoby s fotkami · **A** druhá technológia SmartLabu, napr. laserom vyrezaná tabuľka štartu a cieľa (laser smieme použiť) · **D** zložitý držiak s pružením |
 | T4 | trasa z izolačnej pásky: rovná a so zákrutou (*Should*) | TODO | **C** viac trás s rôznou obtiažnosťou |
 | T5 | diagramy v triednom EA modeli, každý vo svojom balíku ST0XX | TODO | **A** diagram príčinných väzieb v EA (asi 30 min) · **B** viac diagramov podľa 7Ds · **D** LemonTree a digitálne dvojča |

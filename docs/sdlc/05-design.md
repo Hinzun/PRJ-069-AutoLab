@@ -6,19 +6,21 @@
 stateDiagram-v2
     [*] --> Menu: zapnutie, motory stoja
     Menu --> Menu: joystick mení výber a hodnoty
-    Menu --> Odpocet: A na nastaveniach
+    Menu --> Odpocet: A na nastaveniach alebo Štart z notebooku
     Menu --> Vysledky: A na Vysledky
     Menu --> TestSenzorov: A na Test senzorov
     Vysledky --> Menu
     TestSenzorov --> Menu
-    Odpocet --> Menu: B, jazda zrušená
+    Odpocet --> Menu: B alebo STOP z notebooku
     Odpocet --> Jazda: po 3 s
-    Jazda --> OtazkaLopta: cieľ alebo bezpečnostné zastavenie
-    OtazkaLopta --> Vysledok: A = v nádobe, B = spadla
+    Jazda --> OtazkaLopta: cieľ, bezpečnostné zastavenie alebo STOP z notebooku
+    OtazkaLopta --> Vysledok: A alebo B na aute, alebo odpoveď z notebooku
     Vysledok --> Menu
 ```
 
 Počas odpočtu auto stojí a meria zrýchlenie v pokoji, voči ktorému sa potom počítajú otrasy.
+
+Keď je auto spojené s notebookom, v hlavičke menu je `PC`. Nastavenia z notebooku sa použijú, len keď je auto v menu. Tlačidlá na aute fungujú stále a B jazdu zastaví vždy, aj keď Wi-Fi vypadne.
 
 ## Ako sa počíta výkon motorov
 
