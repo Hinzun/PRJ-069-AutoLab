@@ -73,7 +73,26 @@ Funkčné demo nestačí. Body prinesú:
 - rozumne vyplnené kľúčové sekcie SDLC
 - pár diagramov v EA
 
+### Kontrola 3. 12. 2026
+
+- **Notebook predmetu (PDF, 153 strán, do 6. týždňa)** neobsahuje zadanie, kritériá ani termíny prezentácií. Stránka „Projects Presentations“ má ešte minuloročné dátumy (8., 10. a 15. 12. 2025, sloty po 30 min).
+- **Stránka triedy 2026/27** má len rozdelenie 75 % / 25 % (vyššie) a pokyn, že hotový výstup v 7 sekciách sa odovzdá ako odkaz na osobný repozitár. Stránka s podmienkami je nevyplnená šablóna („Rubriky v Private/assignments“), termíny chýbajú.
+- **Šablóna finálnej prezentácie:** stav (čo funguje, čo nie), výstupy podľa SDLC, finálny produkt (screenshoty, demo, odkaz na repozitár), plán vs. dodané, 10–12 min + Q&A. Project Outcomes má rovnakú osnovu.
+- **Šablóna pitchu:** problém, riešenie, hodnota, biznis model, tím, výzva; 5–7 min + 2–3 min Q&A, 3–5 slajdov a jedna ukážka.
+- **Stupnica F až A z ročníka 2023/24** je na stránke ročníka 2025/26, na stránke 2026/27 už nie je, preto ju berieme len ako orientáciu. Zhruba: E = 3D objekt s technológiou SmartLabu a dokumentácia na GitHube (GitHub Pages); D = priebežná práca zapísaná podľa 7Ds, diagramy v EA alebo Draw.io, základy aspoň dvoch technológií SmartLabu; C = model v EA so 7Ds, generatívny alebo parametrický dizajn; B = práca s modelom cez git, tím aspoň 2, podrobný návod krok za krokom; A = vlastný model, taxonómia a ontológia, AI a digitálne dvojča.
+
 ## Čo robili tímy v minulých rokoch
+
+**Showcase 2025/26** ([odkaz](https://sthdf-2025.systemthinking.sk/sk/class_sthdf_dashboard/class_sthdf_dashboard_2025-2026/class-sthdf/showcase/)) má 6 projektov, dva z nich sú prázdne šablóny. Dôvod výberu nie je uvedený. Vyplnené projekty mali prezentáciu ako dlhú stránku dokumentácie na webe triedy (`projects/PRJxxx/presentation/slides`), nie PowerPoint:
+
+- **LED Piano Trainer (PRJ007):** fázy SDLC, diagramy v Mermaid, 3D tlačené diely, verzie MVP/Beta/Gold, video na YouTube, krátka reflexia
+- **SmartClock (PRJ016):** hardvér, 3D tlačená krabička, diagramy z EA, postup inštalácie, fotky, možné vylepšenia
+- **PixelPet (PRJ020):** sekcie 01 Business až 09 Change Management, tabuľka dielov s cenou, požiadavky FR, testy TC, návod na použitie
+- **Nodyne (PRJ025):** stránka po slajdoch, testy s ladením parametrov, tabuľka výsledkov, zmeny v LemonTree, dve videá vrátane návodu
+
+7Ds a reflexia sa v showcase objavujú zriedka.
+
+### Staršie ročníky
 
 Archív ([sthdf-archiv](https://agnicoli.org/_sub/prod/images/STHDF-Dashboarh/sthdf-archiv.html)) ukazuje, že typický projekt býval **jedno malé zariadenie s Arduinom a 3D tlačou** pre 2–3 ľudí, s EA modelom, 7Ds, prezentáciou a videom. Príklady:
 

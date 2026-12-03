@@ -1,18 +1,18 @@
 # Dokumentácia projektu Nerozlej podľa SDLC
 
-Poradie fáz zodpovedá štruktúre finálnej prezentácie a sekcie Project Outcomes. Kto má ktorú fázu na starosti, rozdelíme, keď bude program na aute odladený.
+Poradie fáz zodpovedá štruktúre finálnej prezentácie a sekcie Project Outcomes. Každá fáza má vlastnú stránku v [sdlc/](sdlc/README.md), mapovanie na 7Ds je v [7ds.md](7ds.md). Z týchto stránok bude tímová stránka projektu na GitHub Pages.
 
 | Fáza | Čo tam patrí | Stav |
 |---|---|---|
-| 01 Business | problém, používateľ, hodnota, stakeholderi | hypotéza v [Nerozlej](moznost-nerozlej.md#cieľová-skupina-a-prínos) |
-| 02 Top Level Architecture | systémový pohľad: príčinné väzby, spätné väzby, hranica systému | [diagram príčinných väzieb](moznost-nerozlej.md#systémový-pohľad) |
-| 03 Solution Architecture | CyberPi, senzory, motory a ich prepojenie, menu a jazda | ☐ |
-| 04 Analysis | požiadavky, rozhodnutia, riziká, rozpočet | [rozsah a riziká](moznost-nerozlej.md#rozsah), [rozhodnutia](stav-projektu.md#rozhodnutia) |
-| 05 Design | nastavenia a ich rozsahy, priebeh jazdy, nádoba | [program na aute](moznost-nerozlej.md#program-na-aute); nádoba ☐ |
-| 06 Implementation | program, STL nádoby, fotky | [program](../mbot2/README.md) napísaný, na aute neoverený; STL ☐ |
-| 07 Testing & Verification | testy na PC, akceptačné testy N1–N6 | testy na PC prechádzajú; [N1–N6](moznost-nerozlej.md#akceptačné-testy) ☐ |
-| 08 Operation | návod pre učiteľa, pracovný list, bezpečnosť | [ťahák do labu](../mbot2/tahak-lab.md); návod a pracovný list ☐ |
-| 09 Change Management | čo sme zmenili oproti plánu a prečo | zoznam nižšie |
+| [01 Business](sdlc/01-business.md) | problém, používateľ, hodnota, stakeholderi, biznisový obrázok | hypotéza, neoverená s učiteľom |
+| [02 Top Level Architecture](sdlc/02-top-level-architecture.md) | hranica systému, príčinné väzby | hotové |
+| [03 Solution Architecture](sdlc/03-solution-architecture.md) | CyberPi, senzory, motory, časti programu, nástroje | hotové, overí sa v labe |
+| [04 Analysis](sdlc/04-analysis.md) | požiadavky, obmedzenia, rozhodnutia, riziká, rozpočet | hotové |
+| [05 Design](sdlc/05-design.md) | stavy programu, výpočet výkonu, nádoba | program hotový; nádoba ☐ |
+| [06 Implementation](sdlc/06-implementation.md) | program, model nádoby, fotky | program napísaný, na aute sa skúša; nádoba ☐ |
+| [07 Testing & Verification](sdlc/07-testing.md) | testy na PC, akceptačné testy N1–N6, tabuľka kompromisu | testy na PC prechádzajú; N1–N6 ☐ |
+| [08 Operation](sdlc/08-operation.md) | hra na hodine, bezpečnosť, návod a pracovný list | ťahák do labu hotový; návod a pracovný list ☐ |
+| [09 Change Management](sdlc/09-change-management.md) | čo sme zmenili oproti plánu a prečo | zoznam nižšie |
 
 Diagramy kreslíme v Enterprise Architect, každý vo svojom balíku `ST0XX` v triednom EA modeli. Sem dávame ich exporty (PNG).
 
