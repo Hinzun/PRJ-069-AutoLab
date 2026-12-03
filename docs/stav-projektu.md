@@ -72,3 +72,5 @@ Súvisiace zmeny zapíš aj do [cesty projektu](cesta-projektu.md).
 | 3. 12. 2026 | tímová stránka projektu v tomto repozitári na GitHub Pages | Erik | minuloročné projekty v showcase mali prezentáciu ako stránku dokumentácie, nie PowerPoint |
 | 3. 12. 2026 | na prezentáciu si požičiame auto a ukážeme živé demo | Erik | demo sa ukáže samo a cvičiaci si ho môže vyskúšať |
 | 3. 12. 2026 | témy KNIFE si každý vyberie neskôr | Erik | najprv treba odladiť auto |
+| 3. 12. 2026 | dokumentácia ide do vetvy `dokumentacia`, program ostáva vo vetve `nerozlej` | Erik | na programe sa práve pracuje, oddelené vetvy nebudú mať konflikty |
+| 3. 12. 2026 | namiesto vytlačenej nádoby možno použijeme hotový tanierik a vytlačíme len držiak; zatiaľ nerozhodnuté | Erik | menej tlače, tanierik je hotový |

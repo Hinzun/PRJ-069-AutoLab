@@ -41,3 +41,4 @@ Plán:
 - jedna nádoba s držiakom, ktorý nezakryje displej, joystick ani senzory
 - model v OpenSCAD s parametrami (priemer, hĺbka, hrúbka steny), aby sa dal po prvej tlači ľahko upraviť
 - najprv kartónový model, potom tlač; obe verzie odfotíme
+- zvažujeme aj hotový tanierik namiesto vytlačenej nádoby; vytlačili by sme potom len držiak, ktorým sa pripevní na auto
