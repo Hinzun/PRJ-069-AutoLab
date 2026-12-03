@@ -2,12 +2,14 @@
 
 Program pre CyberPi v MicroPythone. Správanie opisuje [moznost-nerozlej.md](../docs/moznost-nerozlej.md#program-na-aute).
 
-> **Stav (16. 11. 2026):** logika prešla testami na PC. Na skutočnom mBot2 sa **zatiaľ nespúšťal**. Názvy funkcií sme prevzali z príkladov kódu pre CyberPi (pozri Zdroje), nie z oficiálnej dokumentácie, lebo tá sa nám nenačítala.
+> **Stav (3. 12. 2026):** verzia 0.4 s voliteľným spojením s notebookom (Samuel) beží na aute. Logika prešla aj testami na PC. Názvy funkcií sme prevzali z príkladov kódu pre CyberPi (pozri Zdroje), nie z oficiálnej dokumentácie, lebo tá sa nám nenačítala.
 
 | Súbor | Čo robí |
 |---|---|
 | `nerozlej.py` | celý program, nahráva sa do auta |
 | `test/test_nerozlej.py` | testy logiky na PC so simuláciou auta |
+| `test/test_spojenie.py` | testy správ medzi autom a notebookom |
+| `pc/nerozlej_pc.py` | aplikácia na notebooku: nastavenia cez Wi-Fi, štart a stop, výsledky v tabuľke a CSV ([návod](pc/README.md)) |
 | `tahak-lab.md` | postup na nahratie programu a prvý test v labe |
 
 ## Prečo MicroPython a nie bloky
@@ -27,6 +29,8 @@ Ak test ukáže problém, najprv sa ladia konštanty na začiatku `nerozlej.py`:
 | Konštanta | Kedy ju zmeniť |
 |---|---|
 | `SMER_CIARY` | auto pri sledovaní čiary uteká od čiary: zmeniť na -1 |
+| `CIARA_STRATENA_S` | auto zbytočne končí s dôvodom „bez ciary“: zväčšiť; odchádza priďaleko od trate: zmenšiť |
+| `WIFI_MENO`, `WIFI_HESLO`, `PC_IP` | spojenie s notebookom; vpisujú sa len do kópie v mBlocku, v repozitári ostávajú prázdne ([návod](pc/README.md)) |
 | `STOP_CM` | auto sa dotkne prekážky aj pri pomalej jazde: zväčšiť |
 | `MIN_BRZDA_80_CM` | auto pri rýchlej jazde s najkratšou brzdnou dráhou nestihne spomaliť a dotkne sa prekážky: zväčšiť (test 9 v ťaháku) |
 | `MIN_VYKON` | auto sa pri najnižšej rýchlosti nepohne: zvýšiť podľa testu 10 v ťaháku; je to aj najnižšia Rychlost v menu |

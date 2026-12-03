@@ -14,11 +14,11 @@ import cyberpi
 import mbot2
 import mbuild
 
-VERZIA = "0.3"
+VERZIA = "0.4"
 
 # Značky tlačidiel na displeji: A má na CyberPi štvorec, B trojuholník.
-ZNAK_A = "[]"
-ZNAK_B = "/\\"
+ZNAK_A = "A"
+ZNAK_B = "B"
 
 # ---------------------------------------------------------------------------
 # Konštanty, ktoré sa dolaďujú na aute (pozri README, prvá návšteva v labe)
@@ -27,7 +27,7 @@ SMER_CIARY = 1        # ak auto pri sledovaní čiary uteká od čiary, zmeň na
 STOP_CM = 8           # pri tejto vzdialenosti od prekážky auto stojí
 MIN_BRZDA_80_CM = 35  # najkratšia brzdná dráha pri rýchlosti 80 %, pri nižšej klesá so štvorcom
 MIN_VYKON = 15        # najnižší výkon v %, pri ktorom sa auto ešte pohne
-CIARA_STRATENA_S = 0.5  # po takom čase bez čiary auto zastaví
+CIARA_STRATENA_S = 1.5  # po takom čase bez čiary auto zastaví
 MAX_JAZDA_S = 60      # bezpečnostný limit dĺžky jazdy
 PERIODA_S = 0.02      # perióda riadiacej slučky
 TEST_VYKON = 30       # výkon pri skúšobnej jazde v teste senzorov
@@ -45,6 +45,22 @@ OPAKUJ_PO_S = 0.4         # po takom čase podržania sa hodnota začne meniť o
 OPAKUJ_KAZDYCH_S = 0.12   # perióda opakovania
 ZRYCHLI_PO_S = 1.5        # po takom čase podržania sa opakovanie zrýchli
 OPAKUJ_RYCHLO_S = 0.04    # perióda zrýchleného opakovania
+
+# Spojenie s notebookom (voliteľné, mbot2/pc/README.md). Keď je WIFI_MENO prázdne,
+# auto sa ovláda len joystickom. Z notebooku sa dá nastaviť, spustiť a zastaviť jazda
+# a zadať loptička; tlačidlá na aute fungujú stále. Počas jazdy auto zo siete číta
+# len príkaz STOP, nič neposiela.
+# Meno a heslo Wi-Fi vpíš len do kópie, ktorú nahrávaš do auta. Repozitár je verejný,
+# preto tu musia ostať prázdne.
+WIFI_MENO = ""
+WIFI_HESLO = ""
+PC_IP = ""             # IP adresa notebooku, vypíše ju program na notebooku
+PC_PORT = 5005
+WIFI_CAKAJ_S = 15     # ako dlho auto po zapnutí čaká na Wi-Fi
+HELLO_S = 1.0         # ako často auto posiela notebooku svoje nastavenia
+PC_ZIVE_S = 3.0       # po takom čase bez správy z notebooku ho berieme ako odpojený
+RES_OPAKUJ_S = 0.5    # po takom čase sa výsledok, ktorý notebook nepotvrdil, pošle znova
+RES_POKUSY = 20       # koľkokrát najviac sa jeden výsledok pošle
 
 TRASA_NAZVY = ("Ciara", "Rovno")
 
@@ -276,6 +292,61 @@ class Otrasy:
         return self.sucet / self.pocet if self.pocet else 0.0
 
 
+def zakoduj(polozky):
+    """Správa pre notebook: 'kluc=hodnota;kluc=hodnota'. Desatinné čísla na 2 miesta."""
+    casti = []
+    for kluc, hodnota in polozky:
+        if isinstance(hodnota, bool):
+            hodnota = 1 if hodnota else 0
+        elif isinstance(hodnota, float):
+            hodnota = "{:.2f}".format(hodnota)
+        casti.append("{}={}".format(kluc, hodnota))
+    return ";".join(casti)
+
+
+def dekoduj(text):
+    """Opak zakoduj: slovník textov. Pokazené časti sa preskočia."""
+    vysledok = {}
+    for cast in text.split(";"):
+        if "=" in cast:
+            kluc, hodnota = cast.split("=", 1)
+            vysledok[kluc.strip()] = hodnota.strip()
+    return vysledok
+
+
+def polozky_nastaveni(hodnoty):
+    return [(p[0], hodnoty[p[0]]) for p in PARAMETRE]
+
+
+def hodnoty_zo_spravy(text, hodnoty):
+    """Nové nastavenia zo správy SET. Neznáme kľúče a nečísla sa ignorujú,
+    všetko sa obmedzí na povolený rozsah rovnako ako pri joysticku."""
+    prislo = dekoduj(text)
+    nove = dict(hodnoty)
+    for kluc, _text, _dole, _hore, krok, _predvolene, _jednotka in PARAMETRE:
+        if kluc not in prislo:
+            continue
+        try:
+            cislo = float(prislo[kluc])
+        except ValueError:
+            continue
+        if cislo != cislo or abs(cislo) > 1e6:     # NaN, nekonečno a nezmysly
+            continue
+        nove[kluc] = round(cislo, 1) if isinstance(krok, float) else int(round(cislo))
+    return platne_hodnoty(nove)
+
+
+def text_definicie():
+    """Popis nastavení pre notebook, aby GUI vedelo rozsahy bez kopírovania kódu.
+    Jedna položka: kluc|text|min|max|krok|jednotka; pri trase sú v jednotke názvy trás."""
+    casti = []
+    for kluc, text, dole, hore, krok, _predvolene, jednotka in PARAMETRE:
+        if kluc == "trasa":
+            jednotka = ",".join(TRASA_NAZVY)
+        casti.append("|".join(str(x) for x in (kluc, text, dole, hore, krok, jednotka)))
+    return ";".join(casti)
+
+
 def text_vysledku(c, v):
     """Jeden riadok do zoznamu výsledkov, napr. '3 R40 B20 12.3s OK'."""
     stav = "OK" if v["uspech"] else "X"
@@ -355,12 +426,204 @@ def obnov_tlacidla():
         _predtym[meno] = cyberpi.controller.is_press(meno)
 
 
+class Spojenie:
+    """UDP správy s notebookom. Všetky chyby siete sa ticho ignorujú, auto funguje ďalej.
+
+    auto -> PC:  HELLO v=..;stav=..;<nastavenia>  každú HELLO_S, po zmene nastavení
+                 a pri zmene stavu (menu, jazda, lopta, vysledok)
+                 DEF <popis nastavení>  na požiadanie
+                 RES <výsledok jazdy>   opakovane, kým nepríde ACK
+    PC -> auto:  PC (som tu), DEF?, SET <nastavenia>, ACK <id výsledku>,
+                 START, STOP, LOPTA 1 / LOPTA 0, MENU
+    """
+
+    def __init__(self):
+        self.s = None
+        self.pc = None
+        self.hello = -1e9
+        self.odpoved = -1e9
+        self.cakajuce = []      # [id, text, kedy znova, zostáva pokusov]
+        self.n = 0
+        self.sety = []          # prijaté SET, použijú sa, keď je auto v menu
+        self.prikazy = []       # START, STOP, LOPTA x, MENU
+        self.potvrd = False     # po SET poslať HELLO hneď
+        self.stav = ""
+        self.hodnoty = None     # posledné nastavenia z menu, pre HELLO mimo menu
+        try:
+            import random
+            self.relacia = random.getrandbits(16)
+        except Exception:
+            self.relacia = 0
+
+    def zapni(self):
+        """Pripojí Wi-Fi a otvorí socket. Na displeji ukazuje priebeh, B preskočí."""
+        if not WIFI_MENO or not PC_IP:
+            return False
+        novy_displej("Wi-Fi\n" + WIFI_MENO[:20] + "\n\nPripajam...\n\n" + ZNAK_B + " = bez PC")
+        try:
+            cyberpi.wifi.connect(WIFI_MENO, WIFI_HESLO)
+            koniec = cas() + WIFI_CAKAJ_S
+            while not cyberpi.wifi.is_connect():
+                if cas() > koniec or cyberpi.controller.is_press("b"):
+                    return False
+                sleep(0.2)
+            try:
+                import socket
+            except ImportError:
+                import usocket as socket
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.setblocking(False)
+            self.pc = socket.getaddrinfo(PC_IP, PC_PORT)[0][-1]
+            self.s = s
+            return True
+        except Exception:
+            self.s = None
+            return False
+
+    def aktivne(self):
+        return self.s is not None
+
+    def pc_zive(self, teraz):
+        return self.s is not None and teraz - self.odpoved < PC_ZIVE_S
+
+    def _posli(self, text):
+        try:
+            self.s.sendto(text.encode(), self.pc)
+        except Exception:
+            pass
+
+    def _prijate(self):
+        spravy = []
+        for _ in range(5):      # naraz najviac 5, aby menu nečakalo
+            try:
+                data = self.s.recv(512)
+            except Exception:
+                break
+            if not data:
+                break
+            try:
+                spravy.append(data.decode())
+            except Exception:
+                pass
+        return spravy
+
+    def _efektivne(self, hodnoty):
+        """Nastavenia vrátane SET, ktoré ešte čakajú na návrat do menu."""
+        for text in self.sety:
+            hodnoty = hodnoty_zo_spravy(text, hodnoty)
+        return hodnoty
+
+    def posli_hello(self, teraz, stav):
+        self.hello = teraz
+        self.stav = stav
+        if self.hodnoty is None:
+            return
+        self._posli("HELLO v=" + VERZIA + ";stav=" + stav + ";"
+                    + zakoduj(polozky_nastaveni(self._efektivne(self.hodnoty))))
+
+    def _spracuj(self, teraz):
+        for sprava in self._prijate():
+            self.odpoved = teraz
+            sprava = sprava.strip()
+            if sprava.startswith("SET "):
+                self.sety.append(sprava[4:])
+                self.potvrd = True
+            elif sprava.startswith("DEF?"):
+                self._posli("DEF " + text_definicie())
+            elif sprava.startswith("ACK "):
+                cislo = sprava[4:].strip()
+                self.cakajuce = [c for c in self.cakajuce if c[0] != cislo]
+            elif sprava in ("START", "STOP", "MENU", "LOPTA 1", "LOPTA 0"):
+                self.prikazy.append(sprava)
+
+    def obsluz(self, teraz, stav, hodnoty=None):
+        """Volá sa na každej obrazovke okrem jazdy: prijme správy, pošle HELLO
+        a znova pošle nepotvrdené výsledky."""
+        if self.s is None:
+            return
+        if hodnoty is not None:
+            self.hodnoty = hodnoty
+        self._spracuj(teraz)
+        if self.potvrd or stav != self.stav or teraz - self.hello >= HELLO_S:
+            self.potvrd = False
+            self.posli_hello(teraz, stav)
+        for c in self.cakajuce:
+            if teraz >= c[2]:
+                self._posli(c[1])
+                c[2] = teraz + RES_OPAKUJ_S
+                c[3] -= 1
+        self.cakajuce = [c for c in self.cakajuce if c[3] > 0]
+
+    def vezmi_nastavenia(self, hodnoty):
+        """Nové nastavenia z notebooku (len v menu), alebo None."""
+        if not self.sety:
+            return None
+        nove = self._efektivne(hodnoty)
+        self.sety = []
+        self.hodnoty = nove
+        return nove
+
+    def prikaz(self, *mozne):
+        """Prvý čakajúci príkaz z `mozne`, alebo None. Ostatné príkazy sa zahodia,
+        aby sa napr. starý START nespustil neskôr."""
+        for p in self.prikazy:
+            if p in mozne:
+                self.prikazy = []
+                return p
+        self.prikazy = []
+        return None
+
+    def stop(self, teraz):
+        """Počas jazdy: prišiel STOP? Nič neposiela."""
+        if self.s is None:
+            return False
+        self._spracuj(teraz)
+        return self.prikaz("STOP") is not None
+
+    def oznam(self, stav):
+        """Hneď pošle notebooku nový stav (napr. pred jazdou)."""
+        if self.s is not None:
+            self.posli_hello(cas(), stav)
+
+    def vysledok(self, teraz, v, hodnoty):
+        """Pošle výsledok jazdy. Kým ho notebook nepotvrdí, posiela sa znova z menu."""
+        if self.s is None:
+            return
+        self.n += 1
+        cislo = "{}-{}".format(self.relacia, self.n)
+        polozky = [("id", cislo), ("cas", v["cas"]), ("otrasy", v["otrasy"]),
+                   ("spicka", v["spicka"]), ("dovod", v["dovod"]), ("lopta", v["lopta"]),
+                   ("uspech", v["uspech"])] + polozky_nastaveni(hodnoty)
+        text = "RES " + zakoduj(polozky)
+        self._posli(text)
+        self.cakajuce.append([cislo, text, teraz + RES_OPAKUJ_S, RES_POKUSY - 1])
+
+
+class BezSpojenia:
+    """Náhrada Spojenia, keď notebook nie je: nič neposiela ani neprijíma."""
+
+    def obsluz(self, *a, **k):
+        pass
+
+    def stop(self, teraz):
+        return False
+
+    def prikaz(self, *mozne):
+        return None
+
+    def oznam(self, stav):
+        pass
+
+
+BEZ_SPOJENIA = BezSpojenia()
+
 # ---------------------------------------------------------------------------
 # Obrazovky
 # ---------------------------------------------------------------------------
-def text_menu(vyber, hodnoty, historia):
+def text_menu(vyber, hodnoty, historia, pc=False):
     rekord = najlepsi_cas(historia)
-    riadky = ["NEROZLEJ " + ("R:{:.1f}s".format(rekord) if rekord is not None else "v" + VERZIA)]
+    riadky = ["NEROZLEJ " + ("R:{:.1f}s".format(rekord) if rekord is not None else "v" + VERZIA)
+              + (" PC" if pc else "")]
     prvy = prvy_viditelny(vyber)
     for i in range(prvy, min(POLOZKY_MENU, prvy + VIDITELNE_POLOZKY)):
         if i < len(PARAMETRE):
@@ -374,7 +637,7 @@ def text_menu(vyber, hodnoty, historia):
     return "\n".join(riadky)
 
 
-def odpocet():
+def odpocet(spojenie=BEZ_SPOJENIA):
     """Odpočet 3 s. Auto stojí, preto sa počas neho meria zrýchlenie v pokoji."""
     sucet = [0.0, 0.0, 0.0]
     pocet = 0
@@ -382,7 +645,7 @@ def odpocet():
         novy_displej("NEROZLEJ\n\n   {}\n\n{} = zrusit".format(n, ZNAK_B))
         cyberpi.audio.play_tone(600, 0.1)
         for _ in range(9):
-            if cyberpi.controller.is_press("b"):
+            if cyberpi.controller.is_press("b") or spojenie.stop(cas()):
                 return None
             z = zrychlenie()
             for i in range(3):
@@ -393,9 +656,10 @@ def odpocet():
     return (sucet[0] / pocet, sucet[1] / pocet, sucet[2] / pocet)
 
 
-def jazda(hodnoty):
+def jazda(hodnoty, spojenie=BEZ_SPOJENIA):
     """Jedna jazda. Vráti (čas, otrasy, dôvod konca), alebo None pri zrušení."""
-    zaklad = odpocet()
+    spojenie.oznam("jazda")
+    zaklad = odpocet(spojenie)
     if zaklad is None:
         return None
     otrasy = Otrasy(zaklad)
@@ -414,6 +678,9 @@ def jazda(hodnoty):
             t = cas() - start
             if cyberpi.controller.is_press("b"):
                 dovod = "stop " + ZNAK_B
+                break
+            if spojenie.stop(t):
+                dovod = "stop PC"
                 break
             if t > MAX_JAZDA_S:
                 dovod = "cas"
@@ -466,18 +733,22 @@ def jazda(hodnoty):
     return cas() - start, otrasy, dovod
 
 
-def opytaj_loptu():
+def opytaj_loptu(spojenie=BEZ_SPOJENIA):
     novy_displej("Je loptica\nv nadobe?\n\n" + ZNAK_A + " = ano\n" + ZNAK_B + " = spadla")
     obnov_tlacidla()   # aby sa nerátalo B, ktoré ešte držíš po zastavení jazdy
+    spojenie.prikaz()  # zahodí staré príkazy z jazdy
     while True:
-        if stlacene("a"):
+        spojenie.obsluz(cas(), "lopta")
+        p = spojenie.prikaz("LOPTA 1", "LOPTA 0")
+        if stlacene("a") or p == "LOPTA 1":
             return True
-        if stlacene("b"):
+        if stlacene("b") or p == "LOPTA 0":
             return False
         sleep(PERIODA_S)
 
 
-def ukaz_vysledok(v, historia):
+def ukaz_vysledok(v, historia, spojenie=BEZ_SPOJENIA):
+    """Ukáže výsledok. Vráti "START", keď notebook hneď spúšťa ďalšiu jazdu."""
     rekord = najlepsi_cas(historia)
     novy_displej("\n".join((
         "VYSLEDOK",
@@ -494,9 +765,16 @@ def ukaz_vysledok(v, historia):
     else:
         led(255, 0, 0)
     obnov_tlacidla()
+    spojenie.prikaz()
+    p = None
     while not stlacene("b"):
+        spojenie.obsluz(cas(), "vysledok")
+        p = spojenie.prikaz("MENU", "START")
+        if p:
+            break
         sleep(PERIODA_S)
     led(0, 0, 0)
+    return p
 
 
 def ukaz_historiu(historia):
@@ -559,15 +837,20 @@ def main():
     historia = []
     vyber = 0
     opakovania = {meno: Opakovanie() for meno in JOYSTICK}
+    spojenie = Spojenie()
+    if not spojenie.zapni():
+        spojenie = BEZ_SPOJENIA
+    pc = False
     obnov_tlacidla()
     obnov_joystick(opakovania)
-    novy_displej(text_menu(vyber, hodnoty, historia))
+    novy_displej(text_menu(vyber, hodnoty, historia, pc))
     while True:
         teraz = cas()
         # stav joysticku sa číta každú periódu, aby opakovanie fungovalo plynulo
         krok = {meno: opakovania[meno].krok(cyberpi.controller.is_press(meno), teraz)
                 for meno in JOYSTICK}
         zmena = False
+        spustit = False
         if krok["up"]:
             vyber = (vyber - 1) % POLOZKY_MENU
             zmena = True
@@ -586,22 +869,46 @@ def main():
             elif vyber == POLOZKA_VYSLEDKY:
                 ukaz_historiu(historia)
             else:
-                vysledok = jazda(platne_hodnoty(hodnoty))
-                if vysledok is not None:
-                    trvanie, otrasy, dovod = vysledok
-                    lopta = opytaj_loptu()
-                    v = {
-                        "cas": trvanie, "otrasy": otrasy.priemer(), "spicka": otrasy.spicka,
-                        "dovod": dovod, "lopta": lopta, "uspech": lopta and dovod == "ciel",
-                        "rychlost": hodnoty["rychlost"], "brzdenie": hodnoty["brzdenie"],
-                    }
-                    historia.append(v)
-                    ukaz_vysledok(v, historia)
+                spustit = True
             obnov_tlacidla()
             obnov_joystick(opakovania)
             zmena = True
+        # notebook: nastavenia a príkazy z GUI, hlásenie stavu a výsledky
+        spojenie.obsluz(cas(), "menu", hodnoty)
+        nove = spojenie.vezmi_nastavenia(hodnoty) if spojenie is not BEZ_SPOJENIA else None
+        if nove is not None:
+            hodnoty = nove
+            zmena = True
+        if spojenie.prikaz("START"):
+            spustit = True
+        while spustit:          # jazda; z obrazovky výsledku môže notebook hneď spustiť ďalšiu
+            spustit = False
+            pouzite = platne_hodnoty(hodnoty)
+            vysledok = jazda(pouzite, spojenie)
+            if vysledok is not None:
+                trvanie, otrasy, dovod = vysledok
+                lopta = opytaj_loptu(spojenie)
+                v = {
+                    "cas": trvanie, "otrasy": otrasy.priemer(), "spicka": otrasy.spicka,
+                    "dovod": dovod, "lopta": lopta, "uspech": lopta and dovod == "ciel",
+                    "rychlost": hodnoty["rychlost"], "brzdenie": hodnoty["brzdenie"],
+                }
+                historia.append(v)
+                if spojenie is not BEZ_SPOJENIA:
+                    spojenie.vysledok(cas(), v, pouzite)
+                spustit = ukaz_vysledok(v, historia, spojenie) == "START"
+                if spustit:     # nastavenia poslané spolu so štartom platia už pre túto jazdu
+                    nove = spojenie.vezmi_nastavenia(hodnoty)
+                    if nove is not None:
+                        hodnoty = nove
+            obnov_tlacidla()
+            obnov_joystick(opakovania)
+            zmena = True
+        if spojenie is not BEZ_SPOJENIA and spojenie.pc_zive(cas()) != pc:
+            pc = not pc
+            zmena = True
         if zmena:
-            novy_displej(text_menu(vyber, hodnoty, historia))
+            novy_displej(text_menu(vyber, hodnoty, historia, pc))
         sleep(PERIODA_S)
 
 
