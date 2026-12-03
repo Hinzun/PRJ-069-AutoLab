@@ -24,6 +24,7 @@ Diagramy kreslíme v Enterprise Architect, každý vo svojom balíku `ST0XX` v t
 ## Cesta projektu a prezentácia
 
 - [Stav projektu](stav-projektu.md): čo platí, aké sú možnosti a čo sa robí ďalej
+- [Plán úloh](plan-uloh.md): čo spraví tím, čo Claude a návrhy rozšírení
 - [Cesta projektu](cesta-projektu.md): čo sme skúšali, čo nevyšlo a prečo sme to zmenili
 - [Čo zachytávať počas práce](zachytavanie-prace.md): pomôcka pre tím a prepis do denníka aktivít
 - [Podklady k finálnej prezentácii](prezentacia.md): biznisový obrázok, aktuálny stav, plán vs. dodané

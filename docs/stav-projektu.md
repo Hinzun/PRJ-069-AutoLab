@@ -44,6 +44,8 @@ Zoznamy obsahu balenia sa v obchodoch líšia, preto to treba skontrolovať pria
 
 ## Ďalšie kroky
 
+Podrobné rozdelenie práce medzi tím a Claude aj s návrhmi rozšírení je v [pláne úloh](plan-uloh.md).
+
 | # | Krok | Kto | Stav |
 |---|---|---|---|
 | 1 | napísať program pre auto a testy na PC | Erik s Claude | hotové 16. 11. 2026 |
