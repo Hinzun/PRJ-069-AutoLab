@@ -10,7 +10,12 @@
 
 Namiesto joysticku sa dá jazda nastaviť a spustiť aj z notebooku cez Wi-Fi (od verzie 0.4). Výsledky všetkých jázd sa vtedy ukladajú do tabuľky a CSV, takže ich hráči nemusia prepisovať. Postup je v [mbot2/pc/README.md](../../mbot2/pc/README.md). CyberPi vie len Wi-Fi na 2,4 GHz, poslúži hotspot z mobilu. Meno a heslo Wi-Fi sa vpisujú len do kópie programu v mBlocku, nikdy do repozitára.
 
-Podrobný návod a pracovný list pre učiteľa sú TODO.
+Pracovné verzie návodu a pracovného listu (Adrián, 6. 12. 2026, vygenerované s AI, do odovzdania sa budú meniť):
+
+- [Príručka pre žiakov](../materialy/nerozlej-prirucka.pdf): ovládanie, nastavenia, priebeh jazdy, výsledky, riešenie problémov, bezpečnosť a strana pre učiteľa
+- [Misie a súboje](../materialy/nerozlej-misie-a-suboje.pdf): zošit úloh, 8 sólo misií, 6 súbojov medzi tímami a jedna misia pre celú triedu
+
+Údaje v nich treba pred odovzdaním overiť na aute, hlavne rozsahy nastavení a najkratšie brzdné dráhy.
 
 ## Bezpečnosť
 

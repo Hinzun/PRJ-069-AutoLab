@@ -11,7 +11,7 @@ Poradie fáz zodpovedá štruktúre finálnej prezentácie a sekcie Project Outc
 | [05 Design](sdlc/05-design.md) | stavy programu, výpočet výkonu, nádoba | program hotový; nádoba ☐ |
 | [06 Implementation](sdlc/06-implementation.md) | program, model nádoby, fotky | program napísaný, na aute sa skúša; nádoba ☐ |
 | [07 Testing & Verification](sdlc/07-testing.md) | testy na PC, akceptačné testy N1–N6, tabuľka kompromisu | testy na PC prechádzajú; N1–N6 ☐ |
-| [08 Operation](sdlc/08-operation.md) | hra na hodine, bezpečnosť, návod a pracovný list | ťahák do labu hotový; návod a pracovný list ☐ |
+| [08 Operation](sdlc/08-operation.md) | hra na hodine, bezpečnosť, návod a pracovný list | ťahák do labu hotový; návod a pracovný list v pracovnej verzii ([materialy/](materialy/)) |
 | [09 Change Management](sdlc/09-change-management.md) | čo sme zmenili oproti plánu a prečo | zoznam nižšie |
 
 Diagramy kreslíme v Enterprise Architect, každý vo svojom balíku `ST0XX` v triednom EA modeli. Sem dávame ich exporty (PNG).
