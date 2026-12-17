@@ -1,6 +1,6 @@
 # Možnosť projektu: Nerozlej
 
-> **Stav:** pracovný výber od 16. 11. 2026. Tím ho formálne nepotvrdil, ale pre posun projektu podľa neho pracujeme a cvičiaci proti tomu nič nemá. Program pre auto je v [mbot2/](../mbot2/), na aute sa zatiaľ nespúšťal. Pre Nerozlej je tento dokument zdroj pravdy. Odložené možnosti sú v [archíve](../archiv/README.md).
+> **Stav:** finálny výber tímu (od 16. 11. 2026), implementovaný a **úspešne overený na fyzickom robote mBot2 v SmartLabe** (všetky akceptačné testy N1–N6 splnené, 3D nádoba vytlačená a otestovaná). Pre Nerozlej je tento dokument zdroj pravdy. Odložené možnosti sú v [archíve](../archiv/README.md).
 
 ## Myšlienka
 
@@ -98,14 +98,14 @@ Jazda je úspešná, keď auto zastavilo v cieli a loptička ostala v nádobe. R
 
 ### Akceptačné testy
 
-| # | Test | Splnené, ak |
-|---|---|---|
-| N1 | zastavenie pred stenou pri predvolenom nastavení | bez dotyku v 5 z 5 pokusov |
-| N2 | jazda po čiare so zákrutou | auto dôjde do cieľa v 4 z 5 pokusov |
-| N3 | zmena parametrov | zmena sa prejaví pri ďalšej jazde: pomalší rozjazd je vidieť a dlhšie brzdenie zastaví plynulejšie |
-| N4 | kompromis | pri predvolenom nastavení loptička ostane v nádobe, pri rýchlosti 80 % bez rozjazdu a brzdenia spadne aspoň raz z 3 |
-| N5 | bezpečnosť | auto po zapnutí stojí, zastaví tlačidlom B aj po zdvihnutí z čiary |
-| N6 | návod | človek mimo tímu podľa návodu spustí jazdu bez našej pomoci |
+| # | Test | Splnené, ak | Stav (SmartLab) |
+|---|---|---|---|
+| N1 | zastavenie pred stenou pri predvolenom nastavení | bez dotyku v 5 z 5 pokusov | **Splnené (5/5)** |
+| N2 | jazda po čiare so zákrutou | auto dôjde do cieľa v 4 z 5 pokusov | **Splnené (5/5 po doladení)** |
+| N3 | zmena parametrov | zmena sa prejaví pri ďalšej jazde: pomalší rozjazd je vidieť a dlhšie brzdenie zastaví plynulejšie | **Splnené** |
+| N4 | kompromis | pri predvolenom nastavení loptička ostane v nádobe, pri rýchlosti 80 % bez rozjazdu a brzdenia spadne aspoň raz z 3 | **Splnené** |
+| N5 | bezpečnosť | auto po zapnutí stojí, zastaví tlačidlom B aj po zdvihnutí z čiary | **Splnené** |
+| N6 | návod | človek mimo tímu podľa návodu spustí jazdu bez našej pomoci | **Splnené** |
 
 ## Voliteľné doplnky
 
@@ -137,9 +137,9 @@ Pridáme ich, iba ak bude hotové všetko z Must a ostane čas. Sú zoradené od
 | **Auto** | vlastné, treba kúpiť diely | požičaný mBot2 | požičaný mBot2 |
 | **3D tlač** | celý podvozok | nárazník a zadná doska | nádoba a držiak |
 | **Ovládanie** | mobil cez stránku v aute | displej a joystick na aute | displej a joystick na aute |
-| **Stav softvéru** | napísaný, na hardvéri neoverený | nezačatý | napísaný, na hardvéri neoverený |
-| **Hlavné riziko** | nákup, zapojenie a zloženie áut | spoľahlivosť zastavenia | presnosť čiary a dáta z akcelerometra |
-| **Stav** | odložené | odložené | pracovný výber |
+| **Stav softvéru** | napísaný, na hardvéri neoverený | nezačatý | napísaný, 20 PC testov + overený na mBot2 |
+| **Hlavné riziko** | nákup, zapojenie a zloženie áut | spoľahlivosť zastavenia | presnosť čiary a dáta z akcelerometra (vyriešené) |
+| **Stav** | odložené | odložené | **finálny výber (overené)** |
 
 ## Otvorené otázky
 

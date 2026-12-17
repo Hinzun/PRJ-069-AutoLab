@@ -3,7 +3,7 @@
 Tímový projekt predmetu **Systémové myslenie v IT a digitálna fabrikácia (SMVIT / STHDF)**, FIIT STU, 2026/2027.
 ID projektu: `PRJ_069_ST21_ST22_ST23_ST32`.
 
-> **Pracovný výber: Nerozlej** (16. 11. 2026). Začni v [stave projektu](docs/stav-projektu.md).
+> **Finálny výber: Nerozlej** — implementované a úspešne overené na mBot2 v SmartLabe (všetky testy N1–N6 splnené). Začni v [stave projektu](docs/stav-projektu.md).
 
 **Nerozlej:** robot mBot2 ako čašník vezie loptičku v 3D tlačenej nádobe po čiare k „stolu“. Hráč na aute nastaví rýchlosť, rozjazd, brzdenie a zatáčanie a hľadá kompromis: rýchla jazda skracuje čas, ale loptička môže vyletieť. Auto samo zastaví pred cieľom, pri strate čiary aj na tlačidlo. Používame požičané mBoty zo SmartLabu, takže netreba nič kupovať.
 
@@ -13,7 +13,7 @@ ID projektu: `PRJ_069_ST21_ST22_ST23_ST32`.
 
 | ST ID | Meno | Osobný repozitár |
 |---|---|---|
-| ST021 | Branislav Bučko | *(doplniť odkaz)* |
+| ST021 | Branislav Bučko | [ST-021-BranislavBucko](https://github.com/Picklemaster09/ST-021-BranislavBucko) |
 | ST022 | Erik Dusík | [ST-022-ErikDusik](https://github.com/Hinzun/ST-022-ErikDusik) |
 | ST023 | Adrián Fáber | *(doplniť odkaz)* |
 | ST032 | Samuel Roháč | *(doplniť odkaz)* |
@@ -27,11 +27,14 @@ PRJ-069-AutoLab/
 └── archiv/   # odložené možnosti: verzia s ESP32 a Brzdná výzva
 ```
 
-- [Stav projektu](docs/stav-projektu.md): čo platí a čo sa robí ďalej
+- [Stav projektu](docs/stav-projektu.md): čo platí a splnené kroky
 - [12-týždňová Roadmapa a Cesta projektu](docs/cesta-a-roadmapa-12-tyzdnov.md): naša 12-týždňová cesta, zlyhanie 3D tlače autodielov, pivot a scenár prezentácie
-- [Nerozlej](docs/moznost-nerozlej.md): rozsah, nastavenia, priebeh jazdy, akceptačné testy
+- [Nerozlej](docs/moznost-nerozlej.md): rozsah, nastavenia, priebeh jazdy, akceptačné testy N1–N6
+- [EA diagramy](docs/ea-diagramy.md): architektonické, stavové, sekvenčné a doménové diagramy podľa SDLC a 7Ds
+- [Denník aktivít](docs/dennik-aktivit.md): tímový a individuálny priebeh práce pre všetkých 4 členov
+- **KNIFE články:** [ST021 Branislav](docs/knifes/ST021-Branislav-Bucko-testovanie-senzorov-mbot2.md) · [ST022 Erik](docs/knifes/ST022-Erik-Dusik-micropython-mbot2-pc-testy.md) · [ST023 Adrián](docs/knifes/ST023-Adrian-Faber-3d-tlac-nadstavby-mbot2.md) · [ST032 Samuel](docs/knifes/ST032-Samuel-Rohac-fail-fast-biznis-analyza-pivot.md)
 - [Program pre mBot2](mbot2/README.md) a [ťahák do labu](mbot2/tahak-lab.md)
-- [Cesta projektu](docs/cesta-projektu.md): čo sme skúšali, čo nevyšlo a prečo sme to zmenili
+- [Cesta projektu](docs/cesta-projektu.md): detailný záznam návrhov, testovania, opráv a rozhodnutí
 - [Dokumentácia podľa SDLC](docs/README.md)
 - [Požiadavky predmetu](docs/poziadavky-predmetu.md)
 - [Archív](archiv/README.md)

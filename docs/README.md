@@ -4,31 +4,38 @@ Poradie fáz zodpovedá štruktúre finálnej prezentácie a sekcie Project Outc
 
 | Fáza | Čo tam patrí | Stav |
 |---|---|---|
-| 01 Business | problém, používateľ, hodnota, stakeholderi | hypotéza v [Nerozlej](moznost-nerozlej.md#cieľová-skupina-a-prínos) |
-| 02 Top Level Architecture | systémový pohľad: príčinné väzby, spätné väzby, hranica systému | [diagram príčinných väzieb](moznost-nerozlej.md#systémový-pohľad) |
-| 03 Solution Architecture | CyberPi, senzory, motory a ich prepojenie, menu a jazda | ☐ |
-| 04 Analysis | požiadavky, rozhodnutia, riziká, rozpočet | [rozsah a riziká](moznost-nerozlej.md#rozsah), [rozhodnutia](stav-projektu.md#rozhodnutia) |
-| 05 Design | nastavenia a ich rozsahy, priebeh jazdy, nádoba | [program na aute](moznost-nerozlej.md#program-na-aute); nádoba ☐ |
-| 06 Implementation | program, STL nádoby, fotky | [program](../mbot2/README.md) napísaný, na aute neoverený; STL ☐ |
-| 07 Testing & Verification | testy na PC, akceptačné testy N1–N6 | testy na PC prechádzajú; [N1–N6](moznost-nerozlej.md#akceptačné-testy) ☐ |
-| 08 Operation | návod pre učiteľa, pracovný list, bezpečnosť | [ťahák do labu](../mbot2/tahak-lab.md); návod a pracovný list ☐ |
-| 09 Change Management | čo sme zmenili oproti plánu a prečo | zoznam nižšie |
+| 01 Business | problém, používateľ, hodnota, stakeholderi | hotové: [Nerozlej](moznost-nerozlej.md#cieľová-skupina-a-prínos), [Roadmapa T5](cesta-a-roadmapa-12-tyzdnov.md#týždeň-5-hĺbková-biznisová-a-logistická-analýza--bod-zlyhania), [EA diagramy](ea-diagramy.md#1-business--motivation-stakeholderi-a-hodnota) |
+| 02 Top Level Architecture | systémový pohľad: príčinné väzby, spätné väzby, hranica systému | hotové: [diagram príčinných väzieb](moznost-nerozlej.md#systémový-pohľad), [EA diagramy](ea-diagramy.md#2-top-level-architecture-systémová-hranica-a-spätné-väzby) |
+| 03 Solution Architecture | CyberPi, senzory, motory a ich prepojenie, menu a jazda | hotové: [EA diagramy](ea-diagramy.md#3-solution-architecture-komponenty-a-nasadenie-mbot2) |
+| 04 Analysis | požiadavky, rozhodnutia, riziká, rozpočet | hotové: [rozsah a riziká](moznost-nerozlej.md#rozsah), [rozhodnutia](stav-projektu.md#rozhodnutia), [EA Use Case](ea-diagramy.md#4-analysis-prípady-použitia-use-case-a-požiadavky) |
+| 05 Design | nastavenia a ich rozsahy, priebeh jazdy, nádoba | hotové: [program na aute](moznost-nerozlej.md#program-na-aute), [EA stavový a sekvenčný diagram](ea-diagramy.md#5-design-stavový-automat-a-sekvencia-jazdy) |
+| 06 Implementation | program, 3D nádoba, moduly a triedy | hotové: [mbot2/nerozlej.py](../mbot2/nerozlej.py) overené na mBot2, 3D nádoba vytlačená v SmartLabe, [EA diagram tried](ea-diagramy.md#6-implementation-štruktúra-modulov-a-tried-nerozlejpy) |
+| 07 Testing & Verification | testy na PC, akceptačné testy N1–N6 | hotové: 20/20 PC unit testov + [N1–N6](moznost-nerozlej.md#akceptačné-testy) splnené v SmartLabe |
+| 08 Operation | návod na obsluhu, bezpečnosť, ťahák do labu | hotové: [ťahák do labu](../mbot2/tahak-lab.md), [bezpečnosť](moznost-nerozlej.md#must) |
+| 09 Change Management | čo sme zmenili oproti plánu a prečo | hotové: zoznam nižšie + [cesta projektu](cesta-projektu.md) |
 
-Diagramy kreslíme v Enterprise Architect, každý vo svojom balíku `ST0XX` v triednom EA modeli. Sem dávame ich exporty (PNG).
+Diagramy sú spracované podľa metodiky Enterprise Architect v [EA diagramoch](ea-diagramy.md) (vrátane rozdelenia na balíky `ST021`, `ST022`, `ST023`, `ST032` pre triedny EA model `sthdf_parent.qea`).
 
 ## Možnosti projektu
 
-- [Nerozlej](moznost-nerozlej.md): robot-čašník na mBot2 vezie loptičku po čiare; **pracovný výber od 16. 11. 2026**, program je v [mbot2/](../mbot2/)
+- [Nerozlej](moznost-nerozlej.md): robot-čašník na mBot2 vezie loptičku po čiare; **finálny výber (overené v SmartLabe)**, program je v [mbot2/](../mbot2/)
 - odložené možnosti (verzia s ESP32 a Brzdná výzva) sú v [archíve](../archiv/README.md)
 
-## Cesta projektu a prezentácia
+## Cesta projektu, EA diagramy, denník a prezentácia
 
 - [12-týždňová Roadmapa a Cesta projektu](cesta-a-roadmapa-12-tyzdnov.md): detailná 12-týždňová cesta, dôvody zlyhania 3D tlače autodielov, pivot a scenár prezentácie
-- [Stav projektu](stav-projektu.md): čo platí, aké sú možnosti a čo sa robí ďalej
-- [Cesta projektu](cesta-projektu.md): chronologický záznam pokusov, zlyhaní a rozhodnutí
+- [Stav projektu](stav-projektu.md): čo platí, aké sú možnosti a splnené kroky
+- [Cesta projektu](cesta-projektu.md): chronologický záznam pokusov, zlyhaní, opráv a rozhodnutí
+- [EA diagramy](ea-diagramy.md): architektonické, stavové, sekvenčné a doménové diagramy podľa SDLC a 7Ds
+- [Denník aktivít](dennik-aktivit.md): tímový a individuálny priebeh práce pre všetkých 4 členov (pripravené do osobných repozitárov)
+- **KNIFE články členov tímu:**
+  - [ST021 – Branislav Bučko](knifes/ST021-Branislav-Bucko-testovanie-senzorov-mbot2.md): Testovanie a kalibrácia senzorov mBot2 v SmartLabe
+  - [ST022 – Erik Dusík](knifes/ST022-Erik-Dusik-micropython-mbot2-pc-testy.md): MicroPython pre mBot2 a PC unit testy cez mocky
+  - [ST023 – Adrián Fáber](knifes/ST023-Adrian-Faber-3d-tlac-nadstavby-mbot2.md): 3D tlač funkčnej nadstavby na mBot2 bez skrutiek
+  - [ST032 – Samuel Roháč](knifes/ST032-Samuel-Rohac-fail-fast-biznis-analyza-pivot.md): Fail Fast, biznisová analýza a pivot projektu
 - [Čo zachytávať počas práce](zachytavanie-prace.md): pomôcka pre tím a prepis do denníka aktivít
 - [Podklady k finálnej prezentácii](prezentacia.md): biznisový obrázok, aktuálny stav, plán vs. dodané, štruktúra slajdov
-- [Vzory z minulých rokov](vzory-projektov.md): CarCharm, Dog-Fit a čo nám oproti nim chýba
+- [Vzory z minulých rokov](vzory-projektov.md): CarCharm, Dog-Fit a porovnanie s naším stavom
 - [Požiadavky predmetu](poziadavky-predmetu.md): hodnotenie, výstupy, SDLC, 7Ds a EA model
 
 ## Zmeny oproti plánu

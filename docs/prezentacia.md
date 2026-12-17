@@ -76,13 +76,13 @@ flowchart LR
 |---|---|---|
 | **01 Business** | Analýza zlyhania 3D autodielov, biznis model autonómnej logistiky | [Roadmapa kap. T5](cesta-a-roadmapa-12-tyzdnov.md#týždeň-5-hĺbková-biznisová-a-logistická-analýza--bod-zlyhania), [Nerozlej](moznost-nerozlej.md#cieľová-skupina-a-prínos) |
 | **02 Top Level Architecture** | Causal Loop Diagram: kompromis medzi rýchlosťou jazdy a zotrvačnými silami | [Systémový pohľad](moznost-nerozlej.md#systémový-pohľad) |
-| **03 Solution Architecture** | Prepojenie CyberPi, enkóderových motorov, Quad RGB a ultrazvukového senzora | [Architektúra riešenia](moznost-nerozlej.md#architektúra-systému) |
-| **04 Analysis** | Funkčné a bezpečnostné požiadavky, matica rizík | [Rozsah a riziká](moznost-nerozlej.md#rozsah) |
-| **05 Design** | Parametrický model riadenia (akcelerácia, brzdenie, limity), 3D návrh nádoby | [Program na aute](moznost-nerozlej.md#program-na-aute) |
-| **06 Implementation** | Zdrojový kód v MicroPythone, STL model pre digitálnu fabrikáciu | [mbot2/nerozlej.py](../mbot2/nerozlej.py) |
+| **03 Solution Architecture** | Prepojenie CyberPi, enkóderových motorov, Quad RGB a ultrazvukového senzora | [EA Solution Architecture](ea-diagramy.md#3-solution-architecture-komponenty-a-nasadenie-mbot2) |
+| **04 Analysis** | Funkčné a bezpečnostné požiadavky, matica rizík, Use Case | [Rozsah a riziká](moznost-nerozlej.md#rozsah), [EA Use Case](ea-diagramy.md#4-analysis-prípady-použitia-use-case-a-požiadavky) |
+| **05 Design** | Parametrický model riadenia (akcelerácia, brzdenie, limity), 3D návrh nádoby, stavový automat | [Program na aute](moznost-nerozlej.md#program-na-aute), [EA Design diagramy](ea-diagramy.md#5-design-stavový-automat-a-sekvencia-jazdy) |
+| **06 Implementation** | Zdrojový kód v MicroPythone, 3D nádoba, štruktúra modulov | [mbot2/nerozlej.py](../mbot2/nerozlej.py), [EA diagram modulov](ea-diagramy.md#6-implementation-štruktúra-modulov-a-tried-nerozlejpy) |
 | **07 Testing & Verification** | PC unit testy (20/20 úspešných) + akceptačné testy v labe N1–N6 | [Akceptačné testy](moznost-nerozlej.md#akceptačné-testy) |
 | **08 Operation** | Návod na obsluhu, bezpečnostný postup, ťahák do labu | [Ťahák do labu](../mbot2/tahak-lab.md) |
-| **09 Change Management** | Záznam pivotov z 3D tlače dielov na ESP32 a finálne na mBot2 | [Cesta projektu](cesta-projektu.md), [Zmeny](README.md#zmeny-oproti-plánu) |
+| **09 Change Management** | Záznam pivotov z 3D tlače dielov na ESP32 a finálne na mBot2, denník aktivít | [Cesta projektu](cesta-projektu.md), [Denník aktivít](dennik-aktivit.md), [Zmeny](README.md#zmeny-oproti-plánu) |
 
 ---
 
@@ -103,10 +103,10 @@ flowchart LR
 
 | Člen | Kľúčová zodpovednosť v projekte | KNIFE príspevok |
 |---|---|---|
-| **Branislav Bučko (ST021)** | Analýza požiadaviek, testovanie v labe, overenie fyzických jázd | *(podľa osobného repozitára)* |
-| **Erik Dusík (ST022)** | Softvérová architektúra v MicroPythone, PC simulátor a unit testy, SDLC dokumentácia | [ST-022-ErikDusik](https://github.com/Hinzun/ST-022-ErikDusik) |
-| **Adrián Fáber (ST023)** | Digitálna fabrikácia, 3D modelovanie nádoby na mieru, systémové väzby | *(podľa osobného repozitára)* |
-| **Samuel Roháč (ST032)** | Telemetria, spracovanie nameraných časov jázd, príprava prezentácie a pitchu | *(podľa osobného repozitára)* |
+| **Branislav Bučko (ST021)** | Analýza požiadaviek, testovanie v labe, overenie fyzických jázd (N1–N6) | [ST021: Testovanie a kalibrácia senzorov mBot2](knifes/ST021-Branislav-Bucko-testovanie-senzorov-mbot2.md) · [ST-021-BranislavBucko](https://github.com/Picklemaster09/ST-021-BranislavBucko) |
+| **Erik Dusík (ST022)** | Softvérová architektúra v MicroPythone, PC simulátor a unit testy, SDLC dokumentácia | [ST022: MicroPython na mBot2 a PC testy cez mocky](knifes/ST022-Erik-Dusik-micropython-mbot2-pc-testy.md) · [ST-022-ErikDusik](https://github.com/Hinzun/ST-022-ErikDusik) |
+| **Adrián Fáber (ST023)** | Digitálna fabrikácia, 3D modelovanie nádoby na mieru (v1→v2), systémové väzby | [ST023: 3D tlač funkčnej nadstavby na mBot2](knifes/ST023-Adrian-Faber-3d-tlac-nadstavby-mbot2.md) |
+| **Samuel Roháč (ST032)** | Biznisová analýza, telemetria jázd, 12-týždňová roadmapa, prezentácia a pitch | [ST032: Fail Fast a biznisový pivot projektu](knifes/ST032-Samuel-Rohac-fail-fast-biznis-analyza-pivot.md) |
 
 ---
 

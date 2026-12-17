@@ -1,22 +1,23 @@
 # Stav projektu
 
-> **Posledná aktualizácia:** 16. 11. 2026. Tento dokument je prvé miesto, kde zistíš, čo platí a čo sa robí ďalej. Po každom rozhodnutí ho aktualizuj.
+> **Posledná aktualizácia:** 16. 12. 2026. Tento dokument je prvé miesto, kde zistíš, čo platí a čo sa robí ďalej. Po každom rozhodnutí ho aktualizuj.
 
 ## Čo práve platí
 
-- **Pracujeme na možnosti [Nerozlej](moznost-nerozlej.md).** Tím ju formálne nepotvrdil, ale pre posun projektu podľa nej pracujeme a cvičiaci proti tomu nič nemá. Brzdná výzva a verzia s ESP32 sú odložené.
-- **Program pre auto je napísaný** v [mbot2/](../mbot2/) a prešiel testami na PC. Na aute sa zatiaľ nespúšťal.
-- **Autá si domov nepožičiame.** Do SmartLabu chodíme občas a program skúšame tam, preto má každá návšteva pripravený postup.
-- **Nákup dielov nie je potrebný.** Tlačiť v SmartLabe smieme, malá nádoba vyjde na pár centov.
-- **Finálna prezentácia** bude v januári 2027, presný dátum zatiaľ nepoznáme. Podľa cvičiaceho zrejme nebude v PowerPointe, [podklady](prezentacia.md) sú pripravené ako kostra.
+- **Finálny projekt je [Nerozlej](moznost-nerozlej.md).** Tím ho potvrdil, implementoval a úspešne overil na fyzickom robote mBot2 v SmartLabe. Brzdná výzva a verzia s ESP32 ostávajú v [archíve](../archiv/README.md).
+- **Program pre auto je hotový a overený** v [mbot2/nerozlej.py](../mbot2/nerozlej.py) — prešiel 20 unit testami na PC aj fyzickými akceptačnými testami N1–N6 v SmartLabe.
+- **3D tlačená nádoba s držiakom je hotová** a otestovaná na podvozku mBot2 (tlačená v SmartLabe za pár centov, nezakrýva displej, joystick ani senzory).
+- **Autá si domov nepožičiavame.** Všetky fyzické jazdy, kalibrácia senzorov a ladenie prebehli priamo v SmartLabe FIIT STU.
+- **Nákup dielov nebol potrebný.** Celkové náklady na hardvér ostali na 0 € (okrem pár centov za filament na nádobu).
+- **Finálna prezentácia** bude v januári 2027, presný dátum ešte potvrdí cvičiaci. Podľa cvičiaceho zrejme nebude v PowerPointe; kompletné [podklady](prezentacia.md), [EA diagramy](ea-diagramy.md) aj [denník aktivít](dennik-aktivit.md) sú pripravené.
 
 ## Možnosti
 
 | Možnosť | Auto | Stav |
 |---|---|---|
-| [Nerozlej](moznost-nerozlej.md) | požičaný mBot2 | **pracovný výber**, program napísaný, na aute neoverený |
-| [AutoLab s ESP32](../archiv/esp32/navrh-zadania.md) | vlastné, treba kúpiť diely | odložené; firmvér a stránka sú napísané, na hardvéri neoverené |
-| [Brzdná výzva](../archiv/brzdna-vyzva.md) | požičaný mBot2 | odložené |
+| [Nerozlej](moznost-nerozlej.md) | požičaný mBot2 | **finálny výber**, program aj 3D nádoba overené v SmartLabe (N1–N6 splnené) |
+| [AutoLab s ESP32](../archiv/esp32/navrh-zadania.md) | vlastné, treba kúpiť diely | odložené (archivované); firmvér a stránka sú napísané, na hardvéri neoverené |
+| [Brzdná výzva](../archiv/brzdna-vyzva.md) | požičaný mBot2 | odložené (archivované) |
 
 ### Prečo Nerozlej
 
@@ -34,24 +35,25 @@ Zoznamy obsahu balenia sa v obchodoch líšia, preto to treba skontrolovať pria
 | požičanie domov | nie, chodíme do labu občas |
 | smieme nahrať vlastný program do áut | áno, prepísanie programu v aute nevadí |
 | notebook s mBlockom 5 a kábel USB-C | kábel máme, mBlock 5 je zadarmo |
-| senzor čiary (Quad RGB) a ultrazvukový senzor na aute | TODO |
-| akcelerometer, displej a joystick na CyberPi | TODO |
-| dá sa na auto pripevniť vlastný diel bez nákupu skrutiek | TODO |
-| tlač v SmartLabe | smieme, malý diel vyjde na pár centov |
-| loptička a izolačná páska z domu alebo z laboratória | TODO |
+| senzor čiary (Quad RGB) a ultrazvukový senzor na aute | overené v SmartLabe, oba senzory fungujú na porte 1 |
+| akcelerometer, displej a joystick na CyberPi | overené v SmartLabe, menu aj meranie otrasov fungujú |
+| dá sa na auto pripevniť vlastný diel bez nákupu skrutiek | overené, 3D držiak sedí na podvozok bez zásahu do auta |
+| tlač v SmartLabe | overené, nádoba s držiakom vytlačená |
+| loptička a izolačná páska z domu alebo z laboratória | overené, dráha z čiernej izolačnej pásky + loptička |
 
-## Ďalšie kroky
+## Priebeh a splnené kroky
 
 | # | Krok | Kto | Stav |
 |---|---|---|---|
-| 1 | napísať program pre auto a testy na PC | Erik s Claude | hotové 16. 11. 2026 |
-| 2 | prvá návšteva v labe podľa [ťaháku](../mbot2/tahak-lab.md), s kartónovým podnosom | člen tímu vo štvrtok 19. 11. | TODO |
-| 3 | opraviť program podľa výsledkov návštevy | Erik s Claude | čaká na krok 2 |
-| 4 | navrhnúť a vytlačiť nádobu s držiakom | TODO | čaká na krok 2 (rozmery a miesto na aute) |
-| 5 | akceptačné testy N1 až N6 z [Nerozlej](moznost-nerozlej.md#akceptačné-testy) | TODO | TODO |
-| 6 | návod a pracovný list pre učiteľa | TODO | TODO |
-| 7 | rozdeliť úlohy a témy KNIFE, upraviť Project Summary | tím | po kroku 3 |
-| 8 | podklady k [prezentácii](prezentacia.md), fotky a video | tím | TODO |
+| 1 | napísať program pre auto a testy na PC | Erik | hotové (20/20 unit testov) |
+| 2 | prvá návšteva v labe podľa [ťaháku](../mbot2/tahak-lab.md), s kartónovým podnosom | tím (Branislav, Erik, Adrián, Samuel) | hotové |
+| 3 | opraviť a doladiť program podľa výsledkov návštevy | Erik | hotové |
+| 4 | navrhnúť, vytlačiť a doladiť 3D nádobu s držiakom | Adrián | hotové (iterácia v1 → v2) |
+| 5 | akceptačné testy N1 až N6 z [Nerozlej](moznost-nerozlej.md#akceptačné-testy) | Branislav, tím | hotové (všetky N1–N6 splnené) |
+| 6 | návod na obsluhu a [ťahák do labu](../mbot2/tahak-lab.md) | tím | hotové |
+| 7 | SDLC dokumentácia, [EA diagramy](ea-diagramy.md) a [denník aktivít](dennik-aktivit.md) | tím | hotové |
+| 8 | podklady k [prezentácii](prezentacia.md) a [12-týždňová roadmapa](cesta-a-roadmapa-12-tyzdnov.md) | Samuel, tím | hotové (pripravené na január 2027) |
+| 9 | vlastné KNIFE články pripravené v [docs/knifes/](knifes/) (preniesť do osobných repozitárov) | každý člen samostatne | články hotové, ostáva skopírovať do osobných repo |
 
 ## Rozhodnutia
 
